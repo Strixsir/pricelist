@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <title>Brew Calc Stolen from Dinfar</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Gravimetric formulation engine with blends, displacement, viscosity, economics and browser-local recipe presets.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-500-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
@@ -11,638 +12,251 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-800-normal.css">
 <style>
 :root{
-  --bg:#f5f0e8;
-  --card:#fffdf8;
-  --card-alt:#f8f4ec;
-  --border:#1a1a1a;
-  --text:#1a1a1a;
-  --text-2:#555;
-  --text-3:#888;
-  --red:#dc2626;
-  --red-soft:#fef2f2;
-  --blue:#2563eb;
-  --blue-soft:#eff6ff;
-  --green:#16a34a;
-  --green-soft:#f0fdf4;
-  --orange:#ea580c;
-  --orange-soft:#fff7ed;
-  --purple:#9333ea;
-  --purple-soft:#faf5ff;
-  --yellow:#ca8a04;
-  --yellow-soft:#fefce8;
-  --shadow:4px 4px 0 #1a1a1a;
-  --shadow-sm:3px 3px 0 #1a1a1a;
-  --shadow-lg:6px 6px 0 #1a1a1a;
-  --radius:0;
-  --mono:'Inter',system-ui,sans-serif;
+  --bg:#f5f0e8;--card:#fffdf8;--card-alt:#f8f4ec;--border:#1a1a1a;
+  --text:#1a1a1a;--text-2:#555;--text-3:#888;
+  --red:#dc2626;--red-soft:#fef2f2;--blue:#2563eb;--blue-soft:#eff6ff;
+  --green:#16a34a;--green-soft:#f0fdf4;--orange:#ea580c;--orange-soft:#fff7ed;
+  --purple:#9333ea;--purple-soft:#faf5ff;--yellow:#ca8a04;--yellow-soft:#fefce8;
+  --indigo:#4f46e5;--shadow:4px 4px 0 #1a1a1a;--shadow-sm:3px 3px 0 #1a1a1a;
+  --mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{
-  font-family:var(--mono);
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
-  font-size:14px;
-  line-height:1.5;
-  -webkit-font-smoothing:antialiased;
-  padding:20px;
-}
-
-.app{
-  max-width:1280px;margin:0 auto;
-  display:flex;flex-direction:column;gap:16px;
-}
-
-/* === HEADER === */
-header{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:16px 22px;
-  background:var(--card);
-  border:3px solid var(--border);
-  box-shadow:var(--shadow);
-}
-.brand h1{
-  font-size:18px;
-  font-weight:800;
-  letter-spacing:-.3px;
-  color:var(--text);
-}
+body{font-family:var(--mono);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding:20px}
+.bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 500px at 8% -5%,rgba(37,99,235,.10),transparent 60%),
+  radial-gradient(800px 520px at 100% 0%,rgba(147,51,234,.10),transparent 60%),
+  radial-gradient(700px 600px at 50% 110%,rgba(234,88,12,.07),transparent 60%),
+  var(--bg)}
+.bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background:
+  repeating-linear-gradient(0deg,rgba(26,26,26,.045) 0 1px,transparent 1px 32px),
+  repeating-linear-gradient(90deg,rgba(26,26,26,.045) 0 1px,transparent 1px 32px)}
+.bg-grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3e%3cfilter id='n'%3e%3cfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3e%3c/filter%3e%3crect width='160' height='160' filter='url(%23n)'/%3e%3c/svg%3e")}
+.app{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{position:sticky;top:12px;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;background:var(--card);border:3px solid var(--border);box-shadow:var(--shadow);animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:38px;height:38px;flex-shrink:0;background:var(--red);border:3px solid var(--border);box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center}
+.brand-mark svg{width:20px;height:20px}
+.brand h1{font-size:18px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand h1 span{color:var(--red)}
-.brand p{
-  font-size:11px;
-  color:var(--text-3);
-  margin-top:2px;
-  font-weight:500;
-  letter-spacing:.3px;
-}
-.header-actions{display:flex;gap:10px}
-.header-actions a{
-  padding:8px 16px;
-  font-size:12px;
-  font-weight:700;
-  text-decoration:none;
-  border:3px solid var(--border);
-  background:var(--card);
-  color:var(--text);
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
-.header-actions a:hover{
-  transform:translate(-1px,-1px);
-  box-shadow:5px 5px 0 #1a1a1a;
-}
-.header-actions a:active{
-  transform:translate(2px,2px);
-  box-shadow:1px 1px 0 #1a1a1a;
-}
-.header-actions a.primary{
-  background:var(--blue);
-  color:#fff;
-  border-color:var(--border);
-}
+.brand p{font-size:11px;color:var(--text-3);margin-top:2px;font-weight:500;letter-spacing:.3px}
+.header-actions{display:flex;gap:10px;flex-shrink:0}
+.header-actions a{padding:8px 16px;font-size:12px;font-weight:700;text-decoration:none;border:3px solid var(--border);background:var(--card);color:var(--text);transition:all .15s;box-shadow:var(--shadow-sm)}
+.header-actions a:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #1a1a1a}
+.header-actions a:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.header-actions a.primary{background:var(--blue);color:#fff}
 .header-actions a.primary:hover{background:#1d4ed8}
-
-/* === GRID === */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel{
-  background:var(--card);
-  border:3px solid var(--border);
-  padding:16px;
-  display:flex;flex-direction:column;gap:14px;
-  box-shadow:var(--shadow);
-  overflow-y:auto;
-  max-height:calc(100vh - 140px);
-}
-.panel::-webkit-scrollbar{width:10px}
-.panel::-webkit-scrollbar-track{background:var(--bg)}
-.panel::-webkit-scrollbar-thumb{background:var(--border);border:2px solid var(--bg)}
-
-/* === CARDS === */
-.card{
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  padding:14px;
-  display:flex;flex-direction:column;gap:12px;
-  box-shadow:var(--shadow-sm);
-}
-.card-title{
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  color:var(--blue);
-  margin-bottom:2px;
-  display:flex;align-items:center;gap:8px;
-  text-transform:uppercase;
-}
-.card-title::before{
-  content:"▸";
-  color:var(--blue);
-  font-size:14px;
-}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.panel{background:var(--card);border:3px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);overflow-y:auto;max-height:calc(100vh - 120px);scrollbar-width:thin;scrollbar-color:var(--border) var(--bg)}
+.panel>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.panel>*:nth-child(1){animation-delay:.05s}.panel>*:nth-child(2){animation-delay:.12s}.panel>*:nth-child(3){animation-delay:.19s}.panel>*:nth-child(4){animation-delay:.26s}.panel>*:nth-child(5){animation-delay:.33s}.panel>*:nth-child(6){animation-delay:.4s}
+.panel::-webkit-scrollbar,.ur-list::-webkit-scrollbar,.modal-body::-webkit-scrollbar{width:12px}
+.panel::-webkit-scrollbar-track,.ur-list::-webkit-scrollbar-track,.modal-body::-webkit-scrollbar-track{background:var(--bg);border-left:2px solid var(--border)}
+.panel::-webkit-scrollbar-thumb,.ur-list::-webkit-scrollbar-thumb,.modal-body::-webkit-scrollbar-thumb{background:var(--border);border:2px solid var(--bg)}
+.panel::-webkit-scrollbar-thumb:hover,.ur-list::-webkit-scrollbar-thumb:hover,.modal-body::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+.card{background:var(--card-alt);border:3px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-sm)}
+.card-title{font-size:12px;font-weight:800;letter-spacing:1.5px;color:var(--blue);margin-bottom:2px;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.card-title::before{content:"▸";color:var(--blue);font-size:14px}
 .field{display:flex;flex-direction:column;gap:5px}
-.field label{
-  font-size:10px;
-  font-weight:700;
-  color:var(--text-2);
-  letter-spacing:1px;
-  text-transform:uppercase;
-}
-.row{display:grid;gap:10px}
-.row-2{grid-template-columns:1fr 1fr}
-
-input[type="number"],select{
-  width:100%;padding:10px 12px;
-  background:#fff;
-  border:3px solid var(--border);
-  color:var(--text);
-  font-family:inherit;
-  font-size:13px;
-  font-weight:600;
-  appearance:none;
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
-select{
-  background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
-  background-repeat:no-repeat;background-position:right 10px center;background-size:14px;
-  padding-right:32px;cursor:pointer;
-}
-input[type="number"]:focus,select:focus{
-  outline:none;
-  border-color:var(--blue);
-  box-shadow:4px 4px 0 var(--blue);
-}
-
-.seg{
-  display:inline-flex;
-  background:#fff;
-  border:3px solid var(--border);
-  width:fit-content;
-  box-shadow:var(--shadow-sm);
-}
-.seg button{
-  padding:8px 16px;
-  border:none;background:transparent;
-  color:var(--text-2);
-  font-family:inherit;
-  font-size:11px;
-  font-weight:700;
-  cursor:pointer;
-  transition:all .15s;
-  letter-spacing:.5px;
-  border-right:3px solid var(--border);
-}
+.field label{font-size:10px;font-weight:700;color:var(--text-2);letter-spacing:1px;text-transform:uppercase}
+.row{display:grid;gap:10px}.row-2{grid-template-columns:1fr 1fr}
+input[type="number"],input[type="text"],select{width:100%;padding:10px 12px;background:#fff;border:3px solid var(--border);color:var(--text);font-family:inherit;font-size:13px;font-weight:600;appearance:none;transition:all .15s;box-shadow:var(--shadow-sm)}
+select{background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 10px center;background-size:14px;padding-right:32px;cursor:pointer}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.seg{display:inline-flex;background:#fff;border:3px solid var(--border);width:fit-content;box-shadow:var(--shadow-sm)}
+.seg button{padding:8px 16px;border:none;background:transparent;color:var(--text-2);font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.5px;border-right:3px solid var(--border)}
 .seg button:last-child{border-right:none}
 .seg button:hover:not(.active){background:var(--card-alt)}
-.seg button.active{
-  background:var(--red);
-  color:#fff;
-}
-
-.carrier-row{display:flex;gap:8px;align-items:stretch}
-.carrier-row select{flex:1}
-.compound-row{display:flex;gap:8px;align-items:stretch}
-.compound-row select{flex:1}
-.add-btn{
-  width:40px;height:40px;flex-shrink:0;
-  background:#fff;
-  border:3px solid var(--border);
-  color:var(--green);
-  font-size:20px;
-  font-weight:800;
-  cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
-.add-btn:hover{
-  background:var(--green);
-  color:#fff;
-  transform:translate(-1px,-1px);
-  box-shadow:4px 4px 0 #1a1a1a;
-}
-.add-btn:active{
-  transform:translate(2px,2px);
-  box-shadow:1px 1px 0 #1a1a1a;
-}
-.add-btn.active{
-  background:var(--green);
-  color:#fff;
-}
+.seg button.active{background:var(--red);color:#fff}
+.carrier-row,.compound-row{display:flex;gap:8px;align-items:stretch}
+.carrier-row select,.compound-row select{flex:1}
+.add-btn{width:40px;height:40px;flex-shrink:0;background:#fff;border:3px solid var(--border);color:var(--green);font-size:20px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;box-shadow:var(--shadow-sm)}
+.add-btn:hover{background:var(--green);color:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.add-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.add-btn.active{background:var(--green);color:#fff}
 .add-btn.blend{color:var(--purple)}
-.add-btn.blend:hover{background:var(--purple);color:#fff}
-.add-btn.blend.active{background:var(--purple);color:#fff}
-.add-btn:disabled{opacity:.4;cursor:not-allowed;transform:none !important}
-
-.hidden{display:none !important}
-
-.disp-edit, .dens-edit{
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:10px;
-  font-weight:700;
-  color:var(--text-2);
-  cursor:pointer;
-  padding:6px 12px;
-  background:#fff;
-  border:2px dashed var(--border);
-  align-self:flex-start;
-  transition:all .15s;
-  letter-spacing:.5px;
-  text-transform:uppercase;
-}
-.disp-edit:hover, .dens-edit:hover{
-  background:var(--yellow-soft);
-  border-color:var(--yellow);
-  color:var(--yellow);
-}
-.disp-edit svg, .dens-edit svg{width:10px;height:10px}
-.disp-input-wrap, .dens-input-wrap{
-  margin-top:6px;padding:12px;
-  background:#fff;
-  border:3px solid var(--border);
-  box-shadow:var(--shadow-sm);
-  animation:slideIn .2s ease-out;
-}
-@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-
-.blend-compound-row{
-  display:grid;
-  grid-template-columns:1.4fr 1fr 1fr auto;
-  gap:8px;
-  align-items:end;
-  padding:12px;
-  background:var(--purple-soft);
-  border:3px solid var(--border);
-  border-left:6px solid var(--purple);
-  box-shadow:var(--shadow-sm);
-  animation:slideIn .25s ease-out;
-}
-.blend-compound-row .remove-btn{
-  width:40px;height:40px;
-  background:#fff;
-  border:3px solid var(--border);
-  color:var(--red);
-  font-size:18px;
-  font-weight:800;
-  cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
-.blend-compound-row .remove-btn:hover{
-  background:var(--red);
-  color:#fff;
-  transform:translate(-1px,-1px);
-  box-shadow:4px 4px 0 #1a1a1a;
-}
-.blend-total{
-  font-size:11px;
-  font-weight:700;
-  padding:12px 14px;
-  background:var(--blue-soft);
-  border:3px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:var(--text);
-  letter-spacing:1px;
-  text-transform:uppercase;
-  box-shadow:var(--shadow-sm);
-}
-.blend-total strong{
-  color:var(--blue);
-  font-size:14px;
-  font-weight:800;
-}
-
-.sec-oil-row{display:grid;grid-template-columns:1.4fr 80px;gap:8px;align-items:end}
-
-.right-col{display:flex;flex-direction:column;gap:14px}
-
-/* === ALERT === */
-.alert{
-  padding:12px 14px;
-  background:var(--red-soft);
-  border:3px solid var(--red);
-  border-left:6px solid var(--red);
-  font-size:12px;
-  color:var(--text);
-  display:flex;gap:10px;align-items:flex-start;
-  box-shadow:var(--shadow-sm);
-  animation:slideIn .25s ease-out;
-}
-.alert strong{
-  font-size:11px;
-  display:block;
-  margin-bottom:3px;
-  letter-spacing:1px;
-  color:var(--red);
-  text-transform:uppercase;
-  font-weight:800;
-}
+.add-btn.blend:hover,.add-btn.blend.active{background:var(--purple);color:#fff}
+.add-btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.hidden{display:none!important}
+.disp-edit,.dens-edit{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--text-2);cursor:pointer;padding:6px 12px;background:#fff;border:2px dashed var(--border);align-self:flex-start;transition:all .15s;letter-spacing:.5px;text-transform:uppercase;font-family:inherit}
+.disp-edit:hover,.dens-edit:hover{background:var(--yellow-soft);border-color:var(--yellow);color:var(--yellow)}
+.disp-edit svg,.dens-edit svg{width:10px;height:10px}
+.disp-input-wrap,.dens-input-wrap{margin-top:6px;padding:12px;background:#fff;border:3px solid var(--border);box-shadow:var(--shadow-sm);animation:slideIn .2s ease-out}
+.blend-compound-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end;padding:12px;background:var(--purple-soft);border:3px solid var(--border);border-left:6px solid var(--purple);box-shadow:var(--shadow-sm);animation:slideIn .25s ease-out}
+.blend-compound-row .remove-btn{width:40px;height:40px;background:#fff;border:3px solid var(--border);color:var(--red);font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;box-shadow:var(--shadow-sm)}
+.blend-compound-row .remove-btn:hover{background:var(--red);color:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.blend-total{font-size:11px;font-weight:700;padding:12px 14px;background:var(--blue-soft);border:3px solid var(--border);display:flex;justify-content:space-between;align-items:center;letter-spacing:1px;text-transform:uppercase;box-shadow:var(--shadow-sm)}
+.blend-total strong{color:var(--blue);font-size:14px;font-weight:800}
+.sec-oil-row{display:grid;grid-template-columns:1.4fr 90px;gap:8px;align-items:end}
+.alert{padding:12px 14px;background:var(--red-soft);border:3px solid var(--red);border-left:6px solid var(--red);font-size:12px;display:flex;gap:10px;align-items:flex-start;box-shadow:var(--shadow-sm);animation:slideIn .25s ease-out}
+.alert strong{font-size:11px;display:block;margin-bottom:3px;letter-spacing:1px;color:var(--red);text-transform:uppercase;font-weight:800}
 .alert.info{background:var(--blue-soft);border-color:var(--blue);border-left-color:var(--blue)}
 .alert.info strong{color:var(--blue)}
 .alert.warn{background:var(--orange-soft);border-color:var(--orange);border-left-color:var(--orange)}
 .alert.warn strong{color:var(--orange)}
-
-/* === FLASK === */
 .flask-stats-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.flask-wrap{
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  padding:14px;
-  display:flex;align-items:center;gap:14px;
-  box-shadow:var(--shadow-sm);
-}
+.flask-wrap{background:var(--card-alt);border:3px solid var(--border);padding:14px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm)}
 .flask-svg{width:70px;height:130px;flex-shrink:0;display:block}
-.flask-svg rect, .flask-svg ellipse, .flask-svg line, .flask-svg path{transition:all .5s cubic-bezier(.4,0,.2,1)}
+.flask-svg rect,.flask-svg line{transition:all .5s cubic-bezier(.4,0,.2,1)}
 .flask-legend{flex:1;display:flex;flex-wrap:wrap;gap:6px}
-.legend-item{
-  display:flex;align-items:center;gap:6px;
-  padding:5px 8px;
-  background:#fff;
-  border:2px solid var(--border);
-  font-size:10px;
-  font-weight:600;
-  color:var(--text);
-  transition:all .15s;
-  box-shadow:2px 2px 0 var(--border);
-}
+.legend-item{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#fff;border:2px solid var(--border);font-size:10px;font-weight:600;transition:all .15s;box-shadow:2px 2px 0 var(--border)}
 .legend-item:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
 .legend-dot{width:10px;height:10px;border:2px solid var(--border);flex-shrink:0}
 .legend-name{color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
-.legend-val{color:var(--text);font-weight:700}
-
-/* === STATS === */
-.stats{
-  display:flex;flex-direction:column;gap:8px;
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  padding:14px;
-  box-shadow:var(--shadow-sm);
-}
-.stats-title{
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  color:var(--blue);
-  margin-bottom:4px;
-  text-transform:uppercase;
-}
-.stat{
-  background:#fff;
-  border:3px solid var(--border);
-  padding:10px 14px;
-  display:flex;justify-content:space-between;align-items:center;
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
+.legend-val{font-weight:700}
+.legend-empty{color:var(--text-3);font-size:10px;padding:6px;font-weight:600}
+.stats{display:flex;flex-direction:column;gap:8px;background:var(--card-alt);border:3px solid var(--border);padding:14px;box-shadow:var(--shadow-sm)}
+.stats-title{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--blue);margin-bottom:4px;text-transform:uppercase}
+.stat{background:#fff;border:3px solid var(--border);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;transition:all .15s;box-shadow:var(--shadow-sm)}
 .stat:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
-.stat span{
-  font-size:10px;
-  color:var(--text-2);
-  letter-spacing:1px;
-  text-transform:uppercase;
-  font-weight:700;
-}
-.stat strong{
-  font-size:18px;
-  color:var(--text);
-  font-weight:800;
-  font-variant-numeric:tabular-nums;
-}
-.stat.hi{
-  background:var(--red-soft);
-  border-color:var(--red);
-  border-left:6px solid var(--red);
-}
+.stat span{font-size:10px;color:var(--text-2);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.stat strong{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.hi{background:var(--red-soft);border-color:var(--red);border-left:6px solid var(--red)}
 .stat.hi span{color:var(--red)}
 .stat.hi strong{color:var(--red);font-size:20px}
-
-/* === RECIPE CARD === */
-.recipe-card{
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  border-top:6px solid var(--red);
-  padding:16px;
-  display:flex;flex-direction:column;gap:10px;
-  box-shadow:var(--shadow-sm);
-}
-.recipe-header{
-  display:flex;justify-content:space-between;align-items:flex-end;
-  padding-bottom:10px;
-  border-bottom:3px solid var(--border);
-}
-.recipe-header h3{
-  font-size:14px;
-  font-weight:800;
-  color:var(--text);
-  letter-spacing:-.2px;
-}
-.recipe-header span{
-  font-size:10px;
-  color:var(--text-3);
-  letter-spacing:1px;
-  text-transform:uppercase;
-  font-weight:700;
-}
+.phase-card{background:var(--card-alt);border:3px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
+.phase-head{display:flex;justify-content:space-between;align-items:baseline}
+.phase-head b{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--purple);text-transform:uppercase}
+.phase-head small{font-size:10px;color:var(--text-3);font-weight:600}
+.phase-map{display:flex;height:28px;border:3px solid var(--border);background:#fff;overflow:hidden;box-shadow:var(--shadow-sm)}
+.phase-seg{display:flex;align-items:center;justify-content:center;transition:width .5s cubic-bezier(.4,0,.2,1);min-width:0}
+.phase-seg span{font-size:10px;font-weight:800;letter-spacing:.5px}
+.recipe-card{background:var(--card-alt);border:3px solid var(--border);border-top:6px solid var(--red);padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm)}
+.recipe-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:3px solid var(--border)}
+.recipe-header h3{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.recipe-header span{font-size:10px;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;font-weight:700}
 .recipe-list{display:flex;flex-direction:column;gap:6px}
-.recipe-item{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:11px 14px;
-  background:#fff;
-  border:3px solid var(--border);
-  border-left:6px solid var(--blue);
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
-.recipe-item:hover{
-  transform:translate(-1px,-1px);
-  box-shadow:4px 4px 0 #1a1a1a;
-}
-.recipe-item.topoff{
-  border-color:var(--purple);
-  border-left:6px solid var(--purple);
-  background:var(--purple-soft);
-}
-.recipe-name{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--text)}
+.recipe-item{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#fff;border:3px solid var(--border);border-left:6px solid var(--blue);transition:all .15s;box-shadow:var(--shadow-sm);animation:slideIn .25s ease-out}
+.recipe-item:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.recipe-item.topoff{border-color:var(--purple);border-left:6px solid var(--purple);background:var(--purple-soft)}
+.recipe-name{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
 .recipe-name .d{width:10px;height:10px;border:2px solid var(--border);flex-shrink:0}
 .recipe-val{text-align:right}
-.recipe-val strong{
-  font-size:14px;
-  font-weight:800;
-  display:block;
-  font-variant-numeric:tabular-nums;
-  color:var(--text);
-}
+.recipe-val strong{font-size:14px;font-weight:800;display:block;font-variant-numeric:tabular-nums}
 .recipe-val small{font-size:10px;color:var(--text-3);display:block;margin-top:2px;font-weight:600}
-
-/* === ECONOMICS === */
-details.eco{
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  padding:0;
-  box-shadow:var(--shadow-sm);
-}
-details.eco summary{
-  padding:12px 16px;cursor:pointer;list-style:none;
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  color:var(--green);
-  text-transform:uppercase;
-  background:#fff;
-  border-bottom:3px solid var(--border);
-}
+details.eco{background:var(--card-alt);border:3px solid var(--border);box-shadow:var(--shadow-sm)}
+details.eco summary{padding:12px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--green);text-transform:uppercase;background:#fff;border-bottom:3px solid var(--border)}
 details.eco summary:hover{background:var(--green-soft)}
 details.eco summary::-webkit-details-marker{display:none}
-details.eco summary::after{
-  content:"+";
-  font-size:20px;
-  font-weight:400;
-  color:var(--green);
-  transition:transform .25s;
-}
+details.eco summary::after{content:"+";font-size:20px;font-weight:400;color:var(--green);transition:transform .25s}
 details.eco[open] summary::after{transform:rotate(45deg)}
-.eco-body{
-  padding:14px 16px;
-  display:flex;flex-direction:column;gap:12px;
-  background:var(--card-alt);
-}
-.cost-out{
-  margin-top:4px;padding:14px;
-  background:var(--green-soft);
-  border:3px solid var(--green);
-  border-left:6px solid var(--green);
-  display:flex;justify-content:space-between;align-items:center;
-  box-shadow:var(--shadow-sm);
-}
-.cost-out span{
-  font-size:11px;
-  color:var(--text);
-  letter-spacing:1px;
-  text-transform:uppercase;
-  font-weight:700;
-}
-.cost-out strong{
-  color:var(--green);
-  font-size:22px;
-  font-weight:800;
-  font-variant-numeric:tabular-nums;
-}
-
-/* === PRESET CARD === */
-.preset-card{
-  background:var(--card-alt);
-  border:3px solid var(--border);
-  padding:14px;
-  display:flex;flex-direction:column;gap:12px;
-  position:relative;
-  box-shadow:var(--shadow-sm);
-  transition:all .2s;
-}
-.preset-card::before{
-  content:"PRESETS";
-  position:absolute;
-  top:-11px;left:12px;
-  background:var(--orange);
-  color:#fff;
-  padding:2px 10px;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  border:3px solid var(--border);
-}
-.preset-card:hover{
-  transform:translate(-1px,-1px);
-  box-shadow:5px 5px 0 #1a1a1a;
-}
-.preset-card:focus-within{
-  border-color:var(--blue);
-  box-shadow:4px 4px 0 var(--blue);
-}
-.preset-card.loaded{
-  border-color:var(--green);
-  box-shadow:4px 4px 0 var(--green);
-}
-.preset-card.loaded::before{
-  content:"MISSION START";
-  background:var(--green);
-}
+.eco-body{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.cost-out{margin-top:4px;padding:14px;background:var(--green-soft);border:3px solid var(--green);border-left:6px solid var(--green);display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-sm)}
+.cost-out span{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.cost-out strong{color:var(--green);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.preset-card{background:var(--card-alt);border:3px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:12px;position:relative;box-shadow:var(--shadow-sm);transition:all .2s}
+.preset-card::before{content:"PRESETS";position:absolute;top:-11px;left:12px;background:var(--orange);color:#fff;padding:2px 10px;font-size:10px;font-weight:800;letter-spacing:1.5px;border:3px solid var(--border)}
+.preset-card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 #1a1a1a}
+.preset-card:focus-within{border-color:var(--blue);box-shadow:4px 4px 0 var(--blue)}
+.preset-card.loaded{border-color:var(--green);box-shadow:4px 4px 0 var(--green)}
+.preset-card.loaded::before{content:"MISSION START";background:var(--green)}
 .preset-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
-.preset-label{
-  display:flex;align-items:center;gap:8px;
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-  color:var(--orange);
-  text-transform:uppercase;
-}
-.preset-label .bolt{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:22px;height:22px;
-  background:var(--orange);
-  color:#fff;
-  font-size:12px;
-  border:2px solid var(--border);
-}
-.preset-count{
-  font-size:10px;
-  color:var(--text);
-  padding:3px 10px;
-  background:#fff;
-  border:2px solid var(--border);
-  font-weight:700;
-  box-shadow:2px 2px 0 var(--border);
-}
-.preset-select{
-  width:100%;padding:12px 36px 12px 14px;
-  background:#fff;
-  border:3px solid var(--border);
-  color:var(--text);
-  font-family:inherit;
-  font-size:13px;
-  font-weight:700;
-  cursor:pointer;
-  appearance:none;
-  background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
-  background-repeat:no-repeat;background-position:right 12px center;background-size:14px;
-  transition:all .15s;
-  box-shadow:var(--shadow-sm);
-}
+.preset-label{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--orange);text-transform:uppercase}
+.preset-label .bolt{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:var(--orange);color:#fff;font-size:12px;border:2px solid var(--border)}
+.preset-count{font-size:10px;padding:3px 10px;background:#fff;border:2px solid var(--border);font-weight:700;box-shadow:2px 2px 0 var(--border)}
+.preset-row{display:flex;gap:8px;align-items:stretch}
+.preset-row .preset-select{flex:1;min-width:0}
+.preset-select{width:100%;padding:12px 36px 12px 14px;background:#fff;border:3px solid var(--border);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='3'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");background-repeat:no-repeat;background-position:right 12px center;background-size:14px;transition:all .15s;box-shadow:var(--shadow-sm)}
 .preset-select:hover{border-color:var(--blue)}
-.preset-select:focus{
-  outline:none;
-  border-color:var(--blue);
-  box-shadow:4px 4px 0 var(--blue);
-}
-.preset-info{
-  display:flex;align-items:center;gap:6px;
-  font-size:11px;
-  color:var(--text-3);
-  font-weight:500;
-}
+.preset-mine-btn{position:relative;width:48px;flex-shrink:0;background:var(--green);color:#fff;border:3px solid var(--border);box-shadow:var(--shadow-sm);font-size:18px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.preset-mine-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a;background:#15803d}
+.preset-mine-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.mine-count{position:absolute;top:-9px;right:-9px;min-width:20px;height:20px;padding:0 5px;background:var(--orange);color:#fff;border:2px solid var(--border);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mine-count.zero{background:#fff;color:var(--text-3)}
+.preset-info{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-3);font-weight:500}
 .preset-info svg{width:12px;height:12px;flex-shrink:0}
-
+.modal-root{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-scrim{position:absolute;inset:0;background:rgba(26,26,26,.55);backdrop-filter:blur(3px);animation:fade .2s ease-out}
+.modal{position:relative;width:min(600px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column;background:var(--card);border:3px solid var(--border);box-shadow:8px 8px 0 var(--border);animation:pop .28s cubic-bezier(.2,.9,.25,1.08)}
+.modal-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:3px solid var(--border);background:linear-gradient(100deg,var(--green-soft),#fff 55%,var(--blue-soft))}
+.modal-head>div{flex:1;min-width:0}
+.modal-head b{font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--green);display:block}
+.modal-head small{font-size:10px;color:var(--text-3);font-weight:600}
+.modal-x{width:34px;height:34px;flex-shrink:0;background:#fff;border:3px solid var(--border);color:var(--red);font-size:18px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm);transition:all .15s;display:flex;align-items:center;justify-content:center}
+.modal-x:hover{background:var(--red);color:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.modal-body{padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) var(--bg)}
+.modal-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:3px solid var(--border);background:var(--card-alt)}
+.ur-count{font-size:10px;padding:3px 10px;background:#fff;border:2px solid var(--border);font-weight:700;box-shadow:2px 2px 0 var(--border);flex-shrink:0}
+.ur-save-block{border:3px solid var(--border);border-left:6px solid var(--green);background:#fff;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-sm)}
+.ur-block-title{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--green)}
+.ur-summary{font-size:11px;font-weight:600;color:var(--text-2);padding:8px 10px;background:var(--card-alt);border:2px dashed var(--border);line-height:1.45}
+.ur-save-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.ur-toolbar{display:grid;grid-template-columns:1fr 140px;gap:8px}
+.ur-btn{padding:10px 14px;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#fff;border:3px solid var(--border);color:var(--text);cursor:pointer;box-shadow:var(--shadow-sm);transition:all .15s;white-space:nowrap}
+.ur-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.ur-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1a1a1a}
+.ur-btn.save{background:var(--green);color:#fff}
+.ur-btn.save:hover{background:#15803d}
+.ur-list{display:flex;flex-direction:column;gap:8px}
+.ur-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:3px solid var(--border);border-left:6px solid var(--blue);box-shadow:var(--shadow-sm);transition:all .15s;animation:slideIn .25s ease-out}
+.ur-item:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1a1a1a}
+.ur-item.active{border-left-color:var(--green);background:var(--green-soft)}
+.ur-item-main{min-width:0;flex:1}
+.ur-item-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ur-item-meta{font-size:10px;color:var(--text-3);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ur-item-actions{display:flex;gap:6px;flex-shrink:0}
+.ur-mini{min-width:30px;height:30px;padding:0 8px;font-family:inherit;font-size:12px;font-weight:800;background:#fff;border:2px solid var(--border);color:var(--text);cursor:pointer;box-shadow:2px 2px 0 var(--border);transition:all .15s;display:flex;align-items:center;justify-content:center}
+.ur-mini:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
+.ur-mini:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--border)}
+.ur-mini.primary{background:var(--blue);color:#fff;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.ur-mini.primary:hover{background:#1d4ed8}
+.ur-mini.danger{color:var(--red)}
+.ur-mini.danger:hover{background:var(--red);color:#fff}
+.ur-rename-input{width:100%;padding:5px 8px;border:2px solid var(--blue);font-family:inherit;font-size:12px;font-weight:700;box-shadow:2px 2px 0 var(--blue)}
+.ur-empty{font-size:11px;color:var(--text-3);font-weight:600;padding:16px;border:2px dashed var(--border);background:#fff;text-align:center;line-height:1.5}
+.ur-hint{font-size:10px;color:var(--text-3);font-weight:600;line-height:1.4;flex:1;min-width:160px}
+.toast-root{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:10px;max-width:min(380px,calc(100vw - 40px))}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#fff;border:3px solid var(--border);border-left:6px solid var(--blue);box-shadow:var(--shadow);font-size:12px;font-weight:600;animation:toastIn .3s cubic-bezier(.2,.7,.2,1)}
+.toast.ok{border-left-color:var(--green)}
+.toast.warn{border-left-color:var(--orange)}
+.toast.out{opacity:0;transform:translateX(20px);transition:all .25s}
+.toast-msg{flex:1}
+.toast-action{padding:6px 12px;font-family:inherit;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:var(--blue);color:#fff;border:2px solid var(--border);cursor:pointer;box-shadow:2px 2px 0 var(--border)}
+.toast-action:hover{background:#1d4ed8}
+.toast-x{width:24px;height:24px;background:#fff;border:2px solid var(--border);color:var(--text-2);font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.toast-x:hover{background:var(--red);color:#fff}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:960px){
+  body{padding:12px}
+  header{top:8px;flex-wrap:wrap}
   .grid{grid-template-columns:1fr}
+  .panel{max-height:none;overflow:visible}
   .flask-stats-row{grid-template-columns:1fr}
   .blend-compound-row{grid-template-columns:1fr}
+  .blend-compound-row .remove-btn{width:100%}
+  .ur-toolbar,.ur-save-row{grid-template-columns:1fr}
+  .ur-item{flex-wrap:wrap}
+  .modal-root{padding:12px}
+  .modal{max-height:92vh}
+  .toast-root{right:12px;left:12px;bottom:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
 </head>
 <body>
+<div class="bg"></div><div class="bg-grid"></div><div class="bg-grain"></div>
+<noscript><div style="padding:20px;border:3px solid #dc2626;background:#fef2f2;font-weight:700">This calculator requires JavaScript.</div></noscript>
 <div class="app">
   <header>
     <div class="brand">
-      <h1>Brew Calc Stolen from <span>Dinfar</span></h1>
-      <p>Gravimetric Formulation Engine</p>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
+      </div>
+      <div>
+        <h1>Brew Calc Stolen from <span>Dinfar</span></h1>
+        <p>Gravimetric Formulation Engine</p>
+      </div>
     </div>
     <div class="header-actions">
-      <a href="https://dinfarcalc.vercel.app/donation.html" target="_blank" rel="noopener">Donate to Dinfar- The OG creator</a>
-      <a href="https://strixsir.github.io/pricelist/" class="primary">Store →</a>
+      <a href="https://dinfarcalc.vercel.app/donation.html" target="_blank" rel="noopener">Donate to Dinfar</a>
+      <a href="https://strixsir.github.io/pricelist/" class="primary" target="_blank" rel="noopener">Store →</a>
     </div>
   </header>
 
@@ -650,564 +264,355 @@ details.eco[open] summary::after{transform:rotate(45deg)}
     <div class="panel">
       <div class="preset-card" id="presetCard">
         <div class="preset-header">
-          <div class="preset-label">
-            <span class="bolt">⚡</span>
-            PRESETS
-          </div>
-          <span class="preset-count">16 recipes</span>
+          <div class="preset-label"><span class="bolt">⚡</span>PRESETS</div>
+          <span class="preset-count" id="presetCount">18 recipes</span>
         </div>
-        <select id="presetSelect" class="preset-select" onchange="loadPresetRecipe()">
-          <option value="none">-- Pick a preset --</option>
-          <optgroup label="Standard (1.5% BA / 20% BB)">
-            <option value='{"blend":false,"c":"test-c","mg":200,"ba":1.5,"bb":20,"oil":"mct"}'>Test C · 200 mg/ml</option>
-            <option value='{"blend":false,"c":"tren-a","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>Tren A · 100 mg/ml</option>
-            <option value='{"blend":false,"c":"tren-e","mg":200,"ba":1.5,"bb":20,"oil":"mct"}'>Tren E · 200 mg/ml</option>
-            <option value='{"blend":false,"c":"npp","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>NPP · 100 mg/ml</option>
-            <option value='{"blend":false,"c":"test-p","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>Test P · 100 mg/ml</option>
-          </optgroup>
-          <optgroup label="Optimized (Low BB)">
-            <option value='{"blend":false,"c":"eq","mg":500,"ba":1.5,"bb":18,"oil":"mct"}'>EQ · 500 mg/ml</option>
-            <option value='{"blend":false,"c":"masteron-e","mg":200,"ba":1.5,"bb":15,"oil":"mct"}'>Mast E · 200 mg/ml</option>
-            <option value='{"blend":false,"c":"deca","mg":300,"ba":1.5,"bb":18,"oil":"mct"}'>Deca · 300 mg/ml</option>
-            <option value='{"blend":false,"c":"test-e","mg":250,"ba":1.5,"bb":15,"oil":"mct"}'>Test E · 250 mg/ml</option>
-            <option value='{"blend":false,"c":"primo-e","mg":150,"ba":1.5,"bb":18,"oil":"mct"}'>Primo E · 150 mg/ml</option>
-          </optgroup>
-          <optgroup label="High Concentration">
-            <option value='{"blend":false,"c":"test-deca","mg":500,"ba":1.5,"bb":24,"oil":"mct"}'>Test D · 500 mg/ml</option>
-            <option value='{"blend":false,"c":"test-undecanoate","mg":200,"ba":1.5,"bb":25,"oil":"mct"}'>Test U · 200 · MCT</option>
-            <option value='{"blend":false,"c":"npp","mg":150,"ba":1.5,"bb":24,"oil":"mct"}'>NPP · 150 mg/ml</option>
-            <option value='{"blend":false,"c":"test-c","mg":250,"ba":1.5,"bb":25,"oil":"mct"}'>Test C · 250 mg/ml</option>
-            <option value='{"blend":false,"c":"masteron-e","mg":300,"ba":1.5,"bb":22,"oil":"mct"}'>Mast E · 300 mg/ml</option>
-            <option value='{"blend":false,"c":"test-undecanoate","mg":250,"ba":1.5,"bb":45,"oil":"castor"}'>Test U · 250 · Castor</option>
-            <option value='{"blend":false,"c":"test-undecanoate","mg":350,"ba":1.5,"bb":50,"oil":"castor"}'>Test U · 350 · Castor</option>
-          </optgroup>
-          <optgroup label="Blend Recipes">
-            <option value='{"blend":true,"c1":"test-p","mg1":30,"c2":"test-phenyl","mg2":60,"c3":"test-iso","mg3":60,"c4":"test-deca","mg4":100,"ba":2,"bb":20,"oil":"gso"}'>Sustanon 250 · 4 Compounds</option>
-          </optgroup>
-        </select>
+        <div class="preset-row">
+          <select id="presetSelect" class="preset-select" aria-label="Load a preset recipe">
+            <option value="none">-- Pick a preset --</option>
+            <optgroup label="Standard (1.5% BA / 20% BB)">
+              <option value='{"blend":false,"c":"test-c","mg":200,"ba":1.5,"bb":20,"oil":"mct"}'>Test C · 200 mg/ml</option>
+              <option value='{"blend":false,"c":"tren-a","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>Tren A · 100 mg/ml</option>
+              <option value='{"blend":false,"c":"tren-e","mg":200,"ba":1.5,"bb":20,"oil":"mct"}'>Tren E · 200 mg/ml</option>
+              <option value='{"blend":false,"c":"npp","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>NPP · 100 mg/ml</option>
+              <option value='{"blend":false,"c":"test-p","mg":100,"ba":1.5,"bb":20,"oil":"mct"}'>Test P · 100 mg/ml</option>
+            </optgroup>
+            <optgroup label="Optimized (Low BB)">
+              <option value='{"blend":false,"c":"eq","mg":500,"ba":1.5,"bb":18,"oil":"mct"}'>EQ · 500 mg/ml</option>
+              <option value='{"blend":false,"c":"masteron-e","mg":200,"ba":1.5,"bb":15,"oil":"mct"}'>Mast E · 200 mg/ml</option>
+              <option value='{"blend":false,"c":"deca","mg":300,"ba":1.5,"bb":18,"oil":"mct"}'>Deca · 300 mg/ml</option>
+              <option value='{"blend":false,"c":"test-e","mg":250,"ba":1.5,"bb":15,"oil":"mct"}'>Test E · 250 mg/ml</option>
+              <option value='{"blend":false,"c":"primo-e","mg":150,"ba":1.5,"bb":18,"oil":"mct"}'>Primo E · 150 mg/ml</option>
+            </optgroup>
+            <optgroup label="High Concentration">
+              <option value='{"blend":false,"c":"test-deca","mg":500,"ba":1.5,"bb":24,"oil":"mct"}'>Test D · 500 mg/ml</option>
+              <option value='{"blend":false,"c":"test-undecanoate","mg":200,"ba":1.5,"bb":25,"oil":"mct"}'>Test U · 200 · MCT</option>
+              <option value='{"blend":false,"c":"npp","mg":150,"ba":1.5,"bb":24,"oil":"mct"}'>NPP · 150 mg/ml</option>
+              <option value='{"blend":false,"c":"test-c","mg":250,"ba":1.5,"bb":25,"oil":"mct"}'>Test C · 250 mg/ml</option>
+              <option value='{"blend":false,"c":"masteron-e","mg":300,"ba":1.5,"bb":22,"oil":"mct"}'>Mast E · 300 mg/ml</option>
+              <option value='{"blend":false,"c":"test-undecanoate","mg":250,"ba":1.5,"bb":45,"oil":"castor"}'>Test U · 250 · Castor</option>
+              <option value='{"blend":false,"c":"test-undecanoate","mg":350,"ba":1.5,"bb":50,"oil":"castor"}'>Test U · 350 · Castor</option>
+            </optgroup>
+            <optgroup label="Blend Recipes">
+              <option value='{"blend":true,"c1":"test-p","mg1":30,"c2":"test-phenyl","mg2":60,"c3":"test-iso","mg3":60,"c4":"test-deca","mg4":100,"ba":2,"bb":20,"oil":"gso"}'>Sustanon 250 · 4 Compounds</option>
+            </optgroup>
+          </select>
+          <button class="preset-mine-btn" id="urOpenBtn" title="My recipe presets — save, load, manage" aria-label="Open my recipe presets" aria-haspopup="dialog">
+            ★<span class="mine-count zero" id="urOpenCount">0</span>
+          </button>
+        </div>
         <div class="preset-info">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-          Select a recipe to auto-fill all fields
+          Pick a preset, or press ★ to save your own
         </div>
       </div>
 
       <div class="card">
         <div class="card-title">Formulation</div>
-
         <div class="field">
-          <label>Compound 1 (Primary)</label>
+          <label for="compound">Compound 1 (Primary)</label>
           <div class="compound-row">
-            <select id="compound" onchange="updateDisp(0);calc()">
+            <select id="compound">
               <optgroup label="Testosterones">
-                <option value="test-c">Testosterone Cypionate</option>
-                <option value="test-e">Testosterone Enanthate</option>
-                <option value="test-p">Testosterone Propionate</option>
-                <option value="test-base">Testosterone Base</option>
-                <option value="test-phenyl">Testosterone Phenylpropionate</option>
-                <option value="test-iso">Testosterone Isocaproate</option>
-                <option value="test-deca">Testosterone Decanoate</option>
-                <option value="test-undecanoate">Testosterone Undecanoate</option>
-                <option value="test-susp">Testosterone Suspension</option>
-                <option value="test-ace">Testosterone Acetate</option>
-                <option value="test-buciclate">Testosterone Buciclate</option>
+                <option value="test-c">Testosterone Cypionate</option><option value="test-e">Testosterone Enanthate</option><option value="test-p">Testosterone Propionate</option><option value="test-base">Testosterone Base</option><option value="test-phenyl">Testosterone Phenylpropionate</option><option value="test-iso">Testosterone Isocaproate</option><option value="test-deca">Testosterone Decanoate</option><option value="test-undecanoate">Testosterone Undecanoate</option><option value="test-susp">Testosterone Suspension</option><option value="test-ace">Testosterone Acetate</option><option value="test-buciclate">Testosterone Buciclate</option>
               </optgroup>
               <optgroup label="Nandrolones">
-                <option value="deca">Nandrolone Decanoate</option>
-                <option value="npp">Nandrolone Phenylpropionate</option>
-                <option value="nandrolone-base">Nandrolone Base</option>
-                <option value="npp-deca">Nandrolone Cypionate</option>
-                <option value="nandrolone-undecanoate">Nandrolone Undecanoate</option>
+                <option value="deca">Nandrolone Decanoate</option><option value="npp">Nandrolone Phenylpropionate</option><option value="nandrolone-base">Nandrolone Base</option><option value="npp-deca">Nandrolone Cypionate</option><option value="nandrolone-undecanoate">Nandrolone Undecanoate</option>
               </optgroup>
               <optgroup label="Trenbolones">
-                <option value="tren-a">Trenbolone Acetate</option>
-                <option value="tren-e">Trenbolone Enanthate</option>
-                <option value="tren-hex">Trenbolone Hexahydrobenzylcarbonate</option>
-                <option value="tren-base">Trenbolone Base</option>
-                <option value="mTren">Methyltrienolone</option>
+                <option value="tren-a">Trenbolone Acetate</option><option value="tren-e">Trenbolone Enanthate</option><option value="tren-hex">Trenbolone Hexahydrobenzylcarbonate</option><option value="tren-base">Trenbolone Base</option><option value="mTren">Methyltrienolone</option>
               </optgroup>
               <optgroup label="DHT Derivatives">
-                <option value="masteron-p">Masteron Propionate</option>
-                <option value="masteron-e">Masteron Enanthate</option>
-                <option value="primo-e">Primobolan Enanthate</option>
-                <option value="primo-ace">Primobolan Acetate</option>
-                <option value="eq">Equipoise</option>
-                <option value="bold-cyp">Boldenone Cypionate</option>
-                <option value="dhb">DHB (1-Test Cyp)</option>
-                <option value="trestolone">Trestolone (MENT)</option>
-                <option value="trestolone-a">Trestolone Acetate</option>
-                <option value="superdrol">Superdrol</option>
-                <option value="halotestin">Halotestin</option>
-                <option value="winstrol">Winstrol</option>
-                <option value="anavar">Anavar</option>
-                <option value="tbol">Turinabol</option>
-                <option value="dbol">Dianabol</option>
-                <option value="anadrol">Anadrol</option>
-                <option value="proviron">Proviron</option>
+                <option value="masteron-p">Masteron Propionate</option><option value="masteron-e">Masteron Enanthate</option><option value="primo-e">Primobolan Enanthate</option><option value="primo-ace">Primobolan Acetate</option><option value="eq">Equipoise</option><option value="bold-cyp">Boldenone Cypionate</option><option value="dhb">DHB (1-Test Cyp)</option><option value="trestolone">Trestolone (MENT)</option><option value="trestolone-a">Trestolone Acetate</option><option value="superdrol">Superdrol</option><option value="halotestin">Halotestin</option><option value="winstrol">Winstrol</option><option value="anavar">Anavar</option><option value="tbol">Turinabol</option><option value="dbol">Dianabol</option><option value="anadrol">Anadrol</option><option value="proviron">Proviron</option>
               </optgroup>
-              <optgroup label="Hormones & Misc">
-                <option value="progesterone">Progesterone</option>
-                <option value="est-val">Estrogen Valerate</option>
-                <option value="est-cyp">Estrogen Cypionate</option>
-                <option value="est-enan">Estrogen Enanthate</option>
-                <option value="est-ace">Estrogen Acetate</option>
-                <option value="est-udy">Estrogen Undecylenate</option>
-                <option value="dhea">DHEA</option>
-                <option value="7dhea">7-Keto-DHEA</option>
-                <option value="dhea-sulf">DHEA Sulfate</option>
-                <option value="yk11">YK-11</option>
-                <option value="l-carn">L-Carnitine Base</option>
-                <option value="glut">Glutathione Base</option>
-                <option value="hcg">HCG</option>
-                <option value="gh">Growth Hormone</option>
-                <option value="pt-141">PT-141</option>
-                <option value="bpc-157">BPC-157</option>
-                <option value="tb-500">TB-500</option>
-                <option value="cjc-1295">CJC-1295</option>
-                <option value="ipamorelin">Ipamorelin</option>
-                <option value="selank">Selank</option>
-                <option value="semaglutide">Semaglutide</option>
-                <option value="tirzepatide">Tirzepatide</option>
+              <optgroup label="Hormones &amp; Misc">
+                <option value="progesterone">Progesterone</option><option value="est-val">Estrogen Valerate</option><option value="est-cyp">Estrogen Cypionate</option><option value="est-enan">Estrogen Enanthate</option><option value="est-ace">Estrogen Acetate</option><option value="est-udy">Estrogen Undecylenate</option><option value="dhea">DHEA</option><option value="7dhea">7-Keto-DHEA</option><option value="dhea-sulf">DHEA Sulfate</option><option value="yk11">YK-11</option><option value="l-carn">L-Carnitine Base</option><option value="glut">Glutathione Base</option><option value="hcg">HCG</option><option value="gh">Growth Hormone</option><option value="pt-141">PT-141</option><option value="bpc-157">BPC-157</option><option value="tb-500">TB-500</option><option value="cjc-1295">CJC-1295</option><option value="ipamorelin">Ipamorelin</option><option value="selank">Selank</option><option value="semaglutide">Semaglutide</option><option value="tirzepatide">Tirzepatide</option>
               </optgroup>
               <option value="custom">Custom (Manual)</option>
             </select>
-            <button class="add-btn blend" id="addCompoundBtn" onclick="addBlendCompound()" title="Add compound">+</button>
+            <button class="add-btn blend" id="addCompoundBtn" title="Add compound" aria-label="Add blend compound">+</button>
           </div>
         </div>
-
         <div class="row row-2">
-          <div class="field">
-            <label>Target (mg/ml)</label>
-            <input id="mgml" type="number" min="0" value="250" oninput="calc()">
-          </div>
-          <div class="field">
-            <label>Purity (%)</label>
-            <input id="purity" type="number" min="0" max="100" value="100" oninput="calc()">
-          </div>
+          <div class="field"><label for="mgml">Target (mg/ml)</label><input id="mgml" type="number" min="0" value="250" inputmode="decimal"></div>
+          <div class="field"><label for="purity">Purity (%)</label><input id="purity" type="number" min="0" max="100" value="100" inputmode="decimal"></div>
         </div>
-
         <div id="blendCompoundsContainer" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
-
-        <div id="blendTotalBar" class="blend-total hidden">
-          <span>Total Concentration</span>
-          <strong id="blendTotalMgml">0 mg/ml</strong>
-        </div>
-
-        <button class="disp-edit" id="dispEditBtn" onclick="toggleDispEdit()">
+        <div id="blendTotalBar" class="blend-total hidden"><span>Total Concentration</span><strong id="blendTotalMgml">0 mg/ml</strong></div>
+        <button class="disp-edit" id="dispEditBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span id="dispEditLabel">Edit displacement</span>
         </button>
         <div class="disp-input-wrap hidden" id="dispWrap">
-          <div class="field">
-            <label>Displacement (ml/g) — Compound 1</label>
-            <input id="disp" type="number" min="0" step="0.001" value="0.909" oninput="calc()">
-          </div>
+          <div class="field"><label for="disp">Displacement (ml/g) — Compound 1</label><input id="disp" type="number" min="0" step="0.001" value="0.909" inputmode="decimal"></div>
         </div>
-
         <div class="field">
           <label>Batch Mode</label>
           <div class="seg">
-            <button id="btnVol" class="active" onclick="setMode('volume')">Target Volume</button>
-            <button id="btnPow" onclick="setMode('powder')">Fixed Powder</button>
+            <button id="btnVol" class="active">Target Volume</button>
+            <button id="btnPow">Fixed Powder</button>
           </div>
         </div>
-
-        <div class="field" id="volField">
-          <label>Final Volume (ml)</label>
-          <input id="totalVol" type="number" min="0" value="50" oninput="calc()">
-        </div>
-        <div class="field hidden" id="powField">
-          <label>Available Powder (g) — Compound 1</label>
-          <input id="availPow" type="number" min="0" value="10" oninput="calc()">
-        </div>
-
+        <div class="field" id="volField"><label for="totalVol">Final Volume (ml)</label><input id="totalVol" type="number" min="0" value="50" inputmode="decimal"></div>
+        <div class="field hidden" id="powField"><label for="availPow">Available Powder (g) — Compound 1</label><input id="availPow" type="number" min="0" value="10" inputmode="decimal"></div>
         <div class="field">
-          <label>Primary Carrier Oil</label>
+          <label for="carrier1">Primary Carrier Oil</label>
           <div class="carrier-row">
-            <select id="carrier1" onchange="updateOilDensity(1);calc()">
-              <optgroup label="Common Oils">
-                <option value="mct" data-density="0.95">MCT Oil (0.95)</option>
-                <option value="gso" data-density="0.92">Grapeseed (0.92)</option>
-                <option value="castor" data-density="0.96">Castor (0.96)</option>
-                <option value="sesame" data-density="0.92">Sesame (0.92)</option>
-                <option value="olive" data-density="0.91">Olive (0.91)</option>
-                <option value="coconut" data-density="0.92">Coconut (0.92)</option>
-              </optgroup>
-              <optgroup label="Specialty Oils">
-                <option value="eo" data-density="0.87">Ethyl Oleate (0.87)</option>
-                <option value="mig840" data-density="0.94">Miglyol 840 (0.94)</option>
-                <option value="mig812" data-density="0.95">Miglyol 812 (0.95)</option>
-                <option value="ipm" data-density="0.85">IPM (0.85)</option>
-                <option value="ipp" data-density="0.85">IPP (0.85)</option>
-                <option value="jojoba" data-density="0.86">Jojoba (0.86)</option>
-              </optgroup>
-              <optgroup label="Vegetable Oils">
-                <option value="corn" data-density="0.92">Corn (0.92)</option>
-                <option value="cottonseed" data-density="0.92">Cottonseed (0.92)</option>
-                <option value="soybean" data-density="0.92">Soybean (0.92)</option>
-                <option value="sunflower" data-density="0.92">Sunflower (0.92)</option>
-                <option value="safflower" data-density="0.92">Safflower (0.92)</option>
-                <option value="peanut" data-density="0.92">Peanut (0.92)</option>
-                <option value="almond" data-density="0.91">Almond (0.91)</option>
-                <option value="avocado" data-density="0.91">Avocado (0.91)</option>
-                <option value="palm" data-density="0.92">Palm (0.92)</option>
-                <option value="canola" data-density="0.92">Canola (0.92)</option>
-                <option value="flaxseed" data-density="0.93">Flaxseed (0.93)</option>
-                <option value="hemp" data-density="0.92">Hemp Seed (0.92)</option>
-              </optgroup>
-              <optgroup label="Mineral & Synthetic">
-                <option value="mineral-light" data-density="0.84">Mineral Light (0.84)</option>
-                <option value="mineral-heavy" data-density="0.88">Mineral Heavy (0.88)</option>
-              </optgroup>
+            <select id="carrier1">
+              <optgroup label="Common Oils"><option value="mct" data-density="0.95">MCT Oil (0.95)</option><option value="gso" data-density="0.92">Grapeseed (0.92)</option><option value="castor" data-density="0.96">Castor (0.96)</option><option value="sesame" data-density="0.92">Sesame (0.92)</option><option value="olive" data-density="0.91">Olive (0.91)</option><option value="coconut" data-density="0.92">Coconut (0.92)</option></optgroup>
+              <optgroup label="Specialty Oils"><option value="eo" data-density="0.87">Ethyl Oleate (0.87)</option><option value="mig840" data-density="0.94">Miglyol 840 (0.94)</option><option value="mig812" data-density="0.95">Miglyol 812 (0.95)</option><option value="ipm" data-density="0.85">IPM (0.85)</option><option value="ipp" data-density="0.85">IPP (0.85)</option><option value="jojoba" data-density="0.86">Jojoba (0.86)</option></optgroup>
+              <optgroup label="Vegetable Oils"><option value="corn" data-density="0.92">Corn (0.92)</option><option value="cottonseed" data-density="0.92">Cottonseed (0.92)</option><option value="soybean" data-density="0.92">Soybean (0.92)</option><option value="sunflower" data-density="0.92">Sunflower (0.92)</option><option value="safflower" data-density="0.92">Safflower (0.92)</option><option value="peanut" data-density="0.92">Peanut (0.92)</option><option value="almond" data-density="0.91">Almond (0.91)</option><option value="avocado" data-density="0.91">Avocado (0.91)</option><option value="palm" data-density="0.92">Palm (0.92)</option><option value="canola" data-density="0.92">Canola (0.92)</option><option value="flaxseed" data-density="0.93">Flaxseed (0.93)</option><option value="hemp" data-density="0.92">Hemp Seed (0.92)</option></optgroup>
+              <optgroup label="Mineral &amp; Synthetic"><option value="mineral-light" data-density="0.84">Mineral Light (0.84)</option><option value="mineral-heavy" data-density="0.88">Mineral Heavy (0.88)</option></optgroup>
               <option value="custom">Custom (Manual)</option>
             </select>
-            <button class="add-btn" id="addOil2" onclick="toggleOil2()" title="Add secondary oil">+</button>
+            <button class="add-btn" id="addOil2" title="Add secondary oil" aria-label="Toggle secondary oil">+</button>
           </div>
         </div>
-
-        <button class="dens-edit" id="densEditBtn1" onclick="toggleDensEdit(1)">
+        <button class="dens-edit" id="densEditBtn1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           <span id="densEditLabel1">Edit density</span>
         </button>
-        <div class="dens-input-wrap hidden" id="densWrap1">
-          <div class="field">
-            <label>Oil Density (g/ml)</label>
-            <input id="oilDensity1" type="number" min="0" step="0.001" value="0.95" oninput="calc()">
-          </div>
-        </div>
-
+        <div class="dens-input-wrap hidden" id="densWrap1"><div class="field"><label for="oilDensity1">Oil Density (g/ml)</label><input id="oilDensity1" type="number" min="0" step="0.001" value="0.95" inputmode="decimal"></div></div>
         <div class="field hidden" id="oil2Field">
-          <label>Secondary Oil</label>
+          <label for="carrier2">Secondary Oil</label>
           <div class="sec-oil-row">
-            <select id="carrier2" onchange="updateOilDensity(2);calc()">
-              <optgroup label="Common Oils">
-                <option value="mct" data-density="0.95">MCT Oil (0.95)</option>
-                <option value="gso" data-density="0.92">Grapeseed (0.92)</option>
-                <option value="castor" data-density="0.96">Castor (0.96)</option>
-                <option value="sesame" data-density="0.92">Sesame (0.92)</option>
-                <option value="olive" data-density="0.91">Olive (0.91)</option>
-                <option value="coconut" data-density="0.92">Coconut (0.92)</option>
-              </optgroup>
-              <optgroup label="Specialty Oils">
-                <option value="eo" data-density="0.87">Ethyl Oleate (0.87)</option>
-                <option value="mig840" data-density="0.94">Miglyol 840 (0.94)</option>
-                <option value="mig812" data-density="0.95">Miglyol 812 (0.95)</option>
-                <option value="ipm" data-density="0.85">IPM (0.85)</option>
-                <option value="ipp" data-density="0.85">IPP (0.85)</option>
-                <option value="jojoba" data-density="0.86">Jojoba (0.86)</option>
-              </optgroup>
-              <optgroup label="Vegetable Oils">
-                <option value="corn" data-density="0.92">Corn (0.92)</option>
-                <option value="cottonseed" data-density="0.92">Cottonseed (0.92)</option>
-                <option value="soybean" data-density="0.92">Soybean (0.92)</option>
-                <option value="sunflower" data-density="0.92">Sunflower (0.92)</option>
-                <option value="safflower" data-density="0.92">Safflower (0.92)</option>
-                <option value="peanut" data-density="0.92">Peanut (0.92)</option>
-                <option value="almond" data-density="0.91">Almond (0.91)</option>
-                <option value="avocado" data-density="0.91">Avocado (0.91)</option>
-                <option value="palm" data-density="0.92">Palm (0.92)</option>
-                <option value="canola" data-density="0.92">Canola (0.92)</option>
-                <option value="flaxseed" data-density="0.93">Flaxseed (0.93)</option>
-                <option value="hemp" data-density="0.92">Hemp Seed (0.92)</option>
-              </optgroup>
-              <optgroup label="Mineral & Synthetic">
-                <option value="mineral-light" data-density="0.84">Mineral Light (0.84)</option>
-                <option value="mineral-heavy" data-density="0.88">Mineral Heavy (0.88)</option>
-              </optgroup>
+            <select id="carrier2">
+              <optgroup label="Common Oils"><option value="mct" data-density="0.95">MCT Oil (0.95)</option><option value="gso" data-density="0.92">Grapeseed (0.92)</option><option value="castor" data-density="0.96">Castor (0.96)</option><option value="sesame" data-density="0.92">Sesame (0.92)</option><option value="olive" data-density="0.91">Olive (0.91)</option><option value="coconut" data-density="0.92">Coconut (0.92)</option></optgroup>
+              <optgroup label="Specialty Oils"><option value="eo" data-density="0.87">Ethyl Oleate (0.87)</option><option value="mig840" data-density="0.94">Miglyol 840 (0.94)</option><option value="mig812" data-density="0.95">Miglyol 812 (0.95)</option><option value="ipm" data-density="0.85">IPM (0.85)</option><option value="ipp" data-density="0.85">IPP (0.85)</option><option value="jojoba" data-density="0.86">Jojoba (0.86)</option></optgroup>
+              <optgroup label="Vegetable Oils"><option value="corn" data-density="0.92">Corn (0.92)</option><option value="cottonseed" data-density="0.92">Cottonseed (0.92)</option><option value="soybean" data-density="0.92">Soybean (0.92)</option><option value="sunflower" data-density="0.92">Sunflower (0.92)</option><option value="safflower" data-density="0.92">Safflower (0.92)</option><option value="peanut" data-density="0.92">Peanut (0.92)</option><option value="almond" data-density="0.91">Almond (0.91)</option><option value="avocado" data-density="0.91">Avocado (0.91)</option><option value="palm" data-density="0.92">Palm (0.92)</option><option value="canola" data-density="0.92">Canola (0.92)</option><option value="flaxseed" data-density="0.93">Flaxseed (0.93)</option><option value="hemp" data-density="0.92">Hemp Seed (0.92)</option></optgroup>
+              <optgroup label="Mineral &amp; Synthetic"><option value="mineral-light" data-density="0.84">Mineral Light (0.84)</option><option value="mineral-heavy" data-density="0.88">Mineral Heavy (0.88)</option></optgroup>
               <option value="custom">Custom (Manual)</option>
             </select>
-            <div class="field">
-              <label>%</label>
-              <input id="carrier2Pct" type="number" min="0" max="100" value="30" oninput="calc()">
-            </div>
+            <div class="field"><label for="carrier2Pct">% of oil phase</label><input id="carrier2Pct" type="number" min="0" max="100" value="30" inputmode="decimal"></div>
           </div>
-          <button class="dens-edit" id="densEditBtn2" onclick="toggleDensEdit(2)">
+          <button class="dens-edit" id="densEditBtn2">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             <span id="densEditLabel2">Edit density</span>
           </button>
-          <div class="dens-input-wrap hidden" id="densWrap2">
-            <div class="field">
-              <label>Oil Density (g/ml)</label>
-              <input id="oilDensity2" type="number" min="0" step="0.001" value="0.87" oninput="calc()">
-            </div>
-          </div>
+          <div class="dens-input-wrap hidden" id="densWrap2"><div class="field"><label for="oilDensity2">Oil Density (g/ml)</label><input id="oilDensity2" type="number" min="0" step="0.001" value="0.95" inputmode="decimal"></div></div>
         </div>
-
         <div class="row row-2">
-          <div class="field">
-            <label>BA %</label>
-            <input id="baPct" type="number" min="0" max="100" step="0.5" value="2" oninput="calc()">
-          </div>
-          <div class="field">
-            <label>BB %</label>
-            <input id="bbPct" type="number" min="0" max="100" step="1" value="18" oninput="calc()">
-          </div>
+          <div class="field"><label for="baPct">BA %</label><input id="baPct" type="number" min="0" max="100" step="0.5" value="2" inputmode="decimal"></div>
+          <div class="field"><label for="bbPct">BB %</label><input id="bbPct" type="number" min="0" max="100" step="1" value="18" inputmode="decimal"></div>
         </div>
       </div>
     </div>
 
-    <div class="panel right-col">
-      <div class="alert hidden" id="alert">
+    <div class="panel">
+      <div class="alert hidden" id="alert" role="status">
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:2px"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
         <div><strong id="alertTitle">Error:</strong> <span id="alertText">Adjust inputs.</span></div>
       </div>
-
       <div class="flask-stats-row">
         <div class="flask-wrap">
-          <svg class="flask-svg" viewBox="0 0 100 160" id="flaskSvg">
+          <svg class="flask-svg" viewBox="0 0 100 160" id="flaskSvg" aria-hidden="true">
             <defs>
-              <clipPath id="flaskClip">
-                <path d="M 40 10 L 40 45 L 10 130 Q 10 145 25 145 L 75 145 Q 90 145 90 130 L 60 45 L 60 10 Z"/>
-              </clipPath>
-              <linearGradient id="liqPowder" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#ff6666"/><stop offset="1" stop-color="#dc2626"/>
-              </linearGradient>
-              <linearGradient id="liqPowder2" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#ff9999"/><stop offset="1" stop-color="#ff6666"/>
-              </linearGradient>
-              <linearGradient id="liqPowder3" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#ffcccc"/><stop offset="1" stop-color="#ff9999"/>
-              </linearGradient>
-              <linearGradient id="liqPowder4" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#ffe0e0"/><stop offset="1" stop-color="#ffcccc"/>
-              </linearGradient>
-              <linearGradient id="liqBa" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
-              </linearGradient>
-              <linearGradient id="liqBb" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/>
-              </linearGradient>
-              <linearGradient id="liqOil1" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#9333ea"/>
-              </linearGradient>
-              <linearGradient id="liqOil2" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/>
-              </linearGradient>
+              <clipPath id="flaskClip"><path d="M 40 10 L 40 45 L 10 130 Q 10 145 25 145 L 75 145 Q 90 145 90 130 L 60 45 L 60 10 Z"/></clipPath>
+              <linearGradient id="liqPowder" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff6666"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+              <linearGradient id="liqPowder2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff9999"/><stop offset="1" stop-color="#ff6666"/></linearGradient>
+              <linearGradient id="liqPowder3" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffcccc"/><stop offset="1" stop-color="#ff9999"/></linearGradient>
+              <linearGradient id="liqPowder4" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe0e0"/><stop offset="1" stop-color="#ffcccc"/></linearGradient>
+              <linearGradient id="liqBa" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+              <linearGradient id="liqBb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+              <linearGradient id="liqOil1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#9333ea"/></linearGradient>
+              <linearGradient id="liqOil2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
             </defs>
-
-            <!-- Flask body -->
-            <path d="M 40 10 L 40 45 L 10 130 Q 10 145 25 145 L 75 145 Q 90 145 90 130 L 60 45 L 60 10 Z"
-                  fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
-
-            <!-- Liquid layers -->
+            <path d="M 40 10 L 40 45 L 10 130 Q 10 145 25 145 L 75 145 Q 90 145 90 130 L 60 45 L 60 10 Z" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
             <g clip-path="url(#flaskClip)" id="flaskLayers"></g>
-
-            <!-- Flask rim -->
             <ellipse cx="50" cy="10" rx="10" ry="3" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
           </svg>
           <div class="flask-legend" id="legend"></div>
         </div>
-
         <div class="stats">
           <div class="stats-title">Batch Totals</div>
-          <div class="stat hi" id="statMass"><span>Total Mass</span><strong id="totalMass">0.000 g</strong></div>
-          <div class="stat" id="statYield"><span>Final Yield</span><strong id="finalYield">0.00 ml</strong></div>
-          <div class="stat" id="statVisc"><span>Viscosity @25°C</span><strong id="viscosity">0 cP</strong></div>
+          <div class="stat hi"><span>Total Mass</span><strong id="totalMass">0.000 g</strong></div>
+          <div class="stat"><span>Final Yield</span><strong id="finalYield">0.00 ml</strong></div>
+          <div class="stat"><span>Viscosity @25°C</span><strong id="viscosity">0 cP</strong></div>
         </div>
       </div>
-
+      <div class="phase-card">
+        <div class="phase-head"><b>Phase Map</b><small id="phaseNote"></small></div>
+        <div class="phase-map" id="phaseMap"></div>
+      </div>
       <div class="recipe-card">
-        <div class="recipe-header">
-          <h3>Recipe</h3>
-          <span>Gravimetric</span>
-        </div>
+        <div class="recipe-header"><h3>Recipe</h3><span>Gravimetric</span></div>
         <div class="recipe-list" id="recipeList"></div>
       </div>
-
       <details class="eco" open>
         <summary>Batch Economics</summary>
         <div class="eco-body">
           <div class="row row-2">
-            <div class="field"><label>Powder $/10g</label><input id="costPowder" type="number" min="0" value="15" oninput="calc()"></div>
-            <div class="field"><label>Oil $/100ml</label><input id="costOil" type="number" min="0" value="10" oninput="calc()"></div>
+            <div class="field"><label for="costPowder">Powder $/10g</label><input id="costPowder" type="number" min="0" value="15" inputmode="decimal"></div>
+            <div class="field"><label for="costOil">Oil $/100ml</label><input id="costOil" type="number" min="0" value="10" inputmode="decimal"></div>
           </div>
           <div class="row row-2">
-            <div class="field"><label>BA/BB $/100ml</label><input id="costSolvent" type="number" min="0" value="12" oninput="calc()"></div>
-            <div class="field"><label>Vial/Hardware $</label><input id="costHardware" type="number" min="0" step="0.1" value="1.50" oninput="calc()"></div>
+            <div class="field"><label for="costSolvent">BA/BB $/100ml</label><input id="costSolvent" type="number" min="0" value="12" inputmode="decimal"></div>
+            <div class="field"><label for="costHardware">Vial/Hardware $</label><input id="costHardware" type="number" min="0" step="0.1" value="1.50" inputmode="decimal"></div>
           </div>
-          <div class="field">
-            <label>Vial Size (ml)</label>
-            <input id="vialSize" type="number" min="0" value="10" oninput="calc()">
-          </div>
-          <div class="cost-out">
-            <span>Cost Per Vial</span>
-            <strong id="costPerVial">$0.00</strong>
-          </div>
+          <div class="field"><label for="vialSize">Vial Size (ml)</label><input id="vialSize" type="number" min="0" value="10" inputmode="decimal"></div>
+          <div class="cost-out"><span>Cost Per Vial</span><strong id="costPerVial">$0.00</strong></div>
         </div>
       </details>
     </div>
   </div>
 </div>
 
+<div class="modal-root hidden" id="urModal">
+  <div class="modal-scrim" id="urScrim"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="urModalTitle">
+    <div class="modal-head">
+      <div>
+        <b id="urModalTitle">★ My Recipe Presets</b>
+        <small>Saved in this browser only — nothing is uploaded</small>
+      </div>
+      <span class="ur-count" id="urCount">0 saved</span>
+      <button class="modal-x" id="urCloseBtn" aria-label="Close dialog">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="ur-save-block">
+        <div class="ur-block-title">Save current formulation</div>
+        <div class="ur-summary" id="urSummary"></div>
+        <div class="ur-save-row">
+          <input id="urName" type="text" maxlength="60" placeholder="Name this preset (API, strength…)" aria-label="Recipe name">
+          <button class="ur-btn save" id="urSaveBtn">Save preset</button>
+        </div>
+      </div>
+      <div class="ur-toolbar">
+        <input id="urSearch" type="text" placeholder="Search saved recipes…" aria-label="Search saved recipes">
+        <select id="urSort" aria-label="Sort saved recipes">
+          <option value="new">Newest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="mg">Strength ↓</option>
+        </select>
+      </div>
+      <div class="ur-list" id="urList"></div>
+      <div class="ur-empty" id="urEmpty">No saved recipes yet. Dial in a formulation, then press Save preset above.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="ur-btn" id="urExportBtn" title="Download a JSON backup">Export</button>
+      <button class="ur-btn" id="urImportBtn" title="Import a JSON backup">Import</button>
+      <input type="file" id="urFile" accept=".json,application/json" style="display:none" aria-hidden="true">
+      <span class="ur-hint">Export a backup before clearing site data. Loading a recipe closes this window.</span>
+    </div>
+  </div>
+</div>
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
 <script>
-const D={
-  "custom":.909,"test-base":.909,"test-p":.916,"test-phenyl":.954,"test-c":.909,"test-e":.943,
-  "test-iso":.935,"test-deca":.962,"test-undecanoate":.970,"test-susp":1.000,
-  "test-ace":.909,"test-buciclate":.975,
-  "tren-base":.841,"tren-a":.848,"tren-e":.909,"tren-hex":.909,"mTren":.855,
-  "nandrolone-base":.890,"deca":.962,"npp":.877,"npp-deca":.940,"nandrolone-undecanoate":.968,
-  "eq":.948,"bold-cyp":.909,"masteron-p":.935,"masteron-e":.962,"primo-e":.952,"primo-ace":.920,
-  "trestolone":.900,"trestolone-a":.901,"dhb":.970,
-  "winstrol":.885,"dbol":.892,"anadrol":.860,"anavar":.900,"tbol":.830,"superdrol":.909,"proviron":.909,
-  "halotestin":.890,
-  "progesterone":.854,"est-val":.910,"est-cyp":.869,"est-enan":.900,"est-ace":.865,"est-udy":.935,
-  "dhea":.893,"7dhea":.840,"dhea-sulf":.850,"yk11":.820,"l-carn":.625,"glut":.694,
-  "hcg":.750,"gh":.720,"pt-141":.680,"bpc-157":.700,"tb-500":.710,"cjc-1295":.730,
-  "ipamorelin":.720,"selank":.740,"semaglutide":.760,"tirzepatide":.770
-};
+(function(){
+'use strict';
+var D={"custom":.909,"test-base":.909,"test-p":.916,"test-phenyl":.954,"test-c":.909,"test-e":.943,"test-iso":.935,"test-deca":.962,"test-undecanoate":.970,"test-susp":1,"test-ace":.909,"test-buciclate":.975,"tren-base":.841,"tren-a":.848,"tren-e":.909,"tren-hex":.909,"mTren":.855,"nandrolone-base":.890,"deca":.962,"npp":.877,"npp-deca":.940,"nandrolone-undecanoate":.968,"eq":.948,"bold-cyp":.909,"masteron-p":.935,"masteron-e":.962,"primo-e":.952,"primo-ace":.920,"trestolone":.900,"trestolone-a":.901,"dhb":.970,"winstrol":.885,"dbol":.892,"anadrol":.860,"anavar":.900,"tbol":.830,"superdrol":.909,"proviron":.909,"halotestin":.890,"progesterone":.854,"est-val":.910,"est-cyp":.869,"est-enan":.900,"est-ace":.865,"est-udy":.935,"dhea":.893,"7dhea":.840,"dhea-sulf":.850,"yk11":.820,"l-carn":.625,"glut":.694,"hcg":.750,"gh":.720,"pt-141":.680,"bpc-157":.700,"tb-500":.710,"cjc-1295":.730,"ipamorelin":.720,"selank":.740,"semaglutide":.760,"tirzepatide":.770};
+var DEN={ba:1.044,bb:1.118,castor:.96,gso:.92,sesame:.92,mct:.95,mig840:.94,mig812:.95,eo:.87,olive:.91,coconut:.92,corn:.92,cottonseed:.92,soybean:.92,sunflower:.92,safflower:.92,peanut:.92,almond:.91,avocado:.91,palm:.92,canola:.92,flaxseed:.93,hemp:.92,"mineral-light":.84,"mineral-heavy":.88,ipm:.85,ipp:.85,jojoba:.86,custom:.92};
+var VISC={ba:5.5,bb:8.3,castor:650,gso:50,sesame:45,mct:28,mig840:11,mig812:30,eo:5.5,olive:80,coconut:55,corn:60,cottonseed:65,soybean:60,sunflower:55,safflower:50,peanut:60,almond:55,avocado:70,palm:65,canola:55,flaxseed:50,hemp:55,"mineral-light":25,"mineral-heavy":35,ipm:5,ipp:6,jojoba:45,custom:50};
+var TCO={ba:.015,bb:.015,castor:.065,gso:.035,sesame:.035,mct:.025,mig840:.025,mig812:.025,eo:.015,olive:.04,coconut:.035,corn:.035,cottonseed:.035,soybean:.035,sunflower:.035,safflower:.035,peanut:.035,almond:.035,avocado:.04,palm:.035,canola:.035,flaxseed:.035,hemp:.035,"mineral-light":.02,"mineral-heavy":.025,ipm:.01,ipp:.01,jojoba:.03,custom:.03};
+var GRADS=['url(#liqPowder)','url(#liqPowder2)','url(#liqPowder3)','url(#liqPowder4)'];
+var HEX=['#dc2626','#ff6666','#ff9999','#ffcccc'];
+var MAX_BLEND=3,UR_KEY='brewcalc.userRecipes.v1',UR_MAX=200;
+var mode='volume',oil2On=false,dispOpen=false,densOpen1=false,densOpen2=false;
+var blendCompounds=[],blendIdCounter=0,urActive=null,compoundLabels={},oilLabels={},urLastFocus=null;
 
-const DEN={
-  ba:1.044,bb:1.118,
-  castor:.96,gso:.92,sesame:.92,mct:.95,mig840:.94,mig812:.95,eo:.87,
-  olive:.91,coconut:.92,corn:.92,cottonseed:.92,soybean:.92,sunflower:.92,safflower:.92,
-  peanut:.92,almond:.91,avocado:.91,palm:.92,canola:.92,flaxseed:.93,hemp:.92,
-  "mineral-light":.84,"mineral-heavy":.88,ipm:.85,ipp:.85,jojoba:.86,
-  custom:.92
-};
+function $(id){return document.getElementById(id);}
+function v(id,d){var e=$(id);if(!e||e.value==='')return d===undefined?0:d;var n=parseFloat(e.value);return isNaN(n)?(d===undefined?0:d):n;}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function txt(id,t){var e=$(id);if(e)e.textContent=t;}
+function selTxt(id){var e=$(id);return e&&e.selectedIndex>=0?e.options[e.selectedIndex].text:'';}
+function on(id,ev,fn){var e=$(id);if(e)e.addEventListener(ev,fn);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmtMg(x){return String(Math.round(x*10)/10);}
+function textOn(hex){var h=hex.replace('#','');var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return (0.2126*r+0.7152*g+0.0722*b)/255>0.6?'#1a1a1a':'#fff';}
+function oilDensityOf(selId){var s=$(selId);if(!s)return .92;var o=s.options[s.selectedIndex];if(o&&o.getAttribute('data-density'))return parseFloat(o.getAttribute('data-density'));return DEN[s.value]||.92;}
+function hasOption(sel,val){if(!sel||typeof val!=='string')return false;for(var i=0;i<sel.options.length;i++){if(sel.options[i].value===val)return true;}return false;}
+function num(x,d){var n=typeof x==='number'?x:parseFloat(x);return isFinite(n)?n:d;}
 
-const VISC={
-  ba:5.5,bb:8.3,
-  castor:650,gso:50,sesame:45,mct:28,mig840:11,mig812:30,eo:5.5,
-  olive:80,coconut:55,corn:60,cottonseed:65,soybean:60,sunflower:55,safflower:50,
-  peanut:60,almond:55,avocado:70,palm:65,canola:55,flaxseed:50,hemp:55,
-  "mineral-light":25,"mineral-heavy":35,ipm:5,ipp:6,jojoba:45,
-  custom:50
-};
-
-const TCO={
-  ba:.015,bb:.015,
-  castor:.065,gso:.035,sesame:.035,mct:.025,mig840:.025,mig812:.025,eo:.015,
-  olive:.04,coconut:.035,corn:.035,cottonseed:.035,soybean:.035,sunflower:.035,safflower:.035,
-  peanut:.035,almond:.035,avocado:.04,palm:.035,canola:.035,flaxseed:.035,hemp:.035,
-  "mineral-light":.02,"mineral-heavy":.025,ipm:.01,ipp:.01,jojoba:.03,
-  custom:.03
-};
-
-const POWDER_GRADS = ['url(#liqPowder)','url(#liqPowder2)','url(#liqPowder3)','url(#liqPowder4)'];
-const POWDER_HEX   = ['#dc2626','#ff6666','#ff9999','#ffcccc'];
-
-let mode='volume', oil2On=false, dispOpen=false, densOpen1=false, densOpen2=false;
-let blendCompounds = [];
-const MAX_BLEND = 3;
-let blendIdCounter = 0;
-
-const $=id=>document.getElementById(id);
-const v=(id,d=0)=>{const e=$(id);if(!e||e.value==="")return d;const n=parseFloat(e.value);return isNaN(n)?d:n};
-const txt=(id,t)=>{const e=$(id);if(e)e.textContent=t};
-const selTxt=(id,def='')=>{const e=$(id);return e&&e.selectedIndex>=0?e.options[e.selectedIndex].text:def};
-const getOilDensity=(selId)=>{
-  const sel=$(selId);
-  if(!sel)return .92;
-  const opt=sel.options[sel.selectedIndex];
-  if(opt&&opt.dataset&&opt.dataset.density)return parseFloat(opt.dataset.density);
-  return .92;
-};
-
-function getCompoundOptionsHTML(){
-  return $('compound').innerHTML;
+function showAlert(type,title,msg){var a=$('alert');if(!a)return;a.classList.remove('hidden','info','warn');if(type==='info')a.classList.add('info');else if(type==='warn')a.classList.add('warn');txt('alertTitle',title+':');txt('alertText',msg);}
+function hideAlert(){var a=$('alert');if(a)a.classList.add('hidden');}
+function flashCard(){var c=$('presetCard');if(!c)return;c.classList.add('loaded');setTimeout(function(){c.classList.remove('loaded');},1500);}
+function toast(msg,type,actionLabel,onAction,duration){
+  var root=$('toastRoot');if(!root)return;
+  var t=document.createElement('div');t.className='toast '+(type||'info');t.setAttribute('role','status');
+  var m=document.createElement('span');m.className='toast-msg';m.textContent=msg;t.appendChild(m);
+  var timer=null;
+  function dismiss(){if(timer)clearTimeout(timer);t.classList.add('out');setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t);},260);}
+  if(actionLabel){var b=document.createElement('button');b.className='toast-action';b.textContent=actionLabel;b.addEventListener('click',function(){if(onAction)onAction();dismiss();});t.appendChild(b);}
+  var x=document.createElement('button');x.className='toast-x';x.setAttribute('aria-label','Dismiss');x.textContent='\u00d7';x.addEventListener('click',dismiss);t.appendChild(x);
+  root.appendChild(t);
+  timer=setTimeout(dismiss,duration||4000);
 }
 
 function updateDisp(compId){
-  let selEl, dispEl;
-  if(compId === 0){
-    selEl = $('compound');
-    dispEl = $('disp');
-  } else {
-    selEl = $(`blend-comp-${compId}`);
-    dispEl = $(`blend-disp-${compId}`);
-  }
-  if(selEl && dispEl && selEl.value !== 'custom' && D[selEl.value]){
-    dispEl.value = D[selEl.value];
+  var primary=compId===0;
+  var selEl=primary?$('compound'):$('blend-comp-'+compId);
+  var dispEl=primary?$('disp'):$('blend-disp-'+compId);
+  if(selEl&&dispEl){
+    if(selEl.value==='custom'){
+      if(primary){if(!dispOpen)toggleDispEdit();}
+      else{var w=$('blend-dispwrap-'+compId);if(w)w.classList.remove('hidden');}
+    }else{
+      if(D[selEl.value])dispEl.value=D[selEl.value];
+      if(!primary){var w2=$('blend-dispwrap-'+compId);if(w2)w2.classList.add('hidden');}
+    }
   }
   calc();
 }
-
-function addBlendCompound(defaults){
-  if(blendCompounds.length >= MAX_BLEND) return;
-  const id = ++blendIdCounter;
-  const displayNum = blendCompounds.length + 2;
-  const bc = {
-    id,
-    compound: (defaults && defaults.c) || 'test-c',
-    mgml: Math.max(0, (defaults && defaults.mg) || 100),
-    purity: Math.max(0.1, Math.min(100, (defaults && defaults.pur) || 100)),
-    disp: (defaults && defaults.disp) || D[(defaults && defaults.c) || 'test-c'] || 0.909
-  };
+function addBlendCompound(def){
+  if(blendCompounds.length>=MAX_BLEND)return;
+  var id=++blendIdCounter;
+  var displayNum=blendCompounds.length+2;
+  var c=def&&def.c?def.c:'test-c';
+  var bc={id:id,compound:c,
+    mgml:def&&typeof def.mg==='number'?Math.max(0,def.mg):100,
+    purity:def&&typeof def.pur==='number'?def.pur:100,
+    disp:def&&typeof def.disp==='number'?def.disp:(D[c]||0.909)};
   blendCompounds.push(bc);
-  renderBlendCompound(bc, displayNum);
+  renderBlendCompound(bc,displayNum);
   updateBlendUI();
-  calc();
+  updateDisp(bc.id);
 }
-
 function removeBlendCompound(id){
-  blendCompounds = blendCompounds.filter(bc => bc.id !== id);
-  const el = $(`blend-row-${id}`);
-  if(el) el.remove();
-  blendCompounds.forEach((bc, i) => {
-    const lbl = $(`blend-label-${bc.id}`);
-    if(lbl) lbl.textContent = `Compound ${i+2}`;
-  });
-  updateBlendUI();
-  calc();
+  blendCompounds=blendCompounds.filter(function(b){return b.id!==id;});
+  var el=$('blend-row-'+id);if(el&&el.parentNode)el.parentNode.removeChild(el);
+  blendCompounds.forEach(function(bc,i){var l=$('blend-label-'+bc.id);if(l)l.textContent='Compound '+(i+2);});
+  updateBlendUI();calc();
 }
-
-function renderBlendCompound(bc, displayNum){
-  const container = $('blendCompoundsContainer');
-  const row = document.createElement('div');
-  row.className = 'blend-compound-row';
-  row.id = `blend-row-${bc.id}`;
-  row.innerHTML = `
-    <div class="field">
-      <label id="blend-label-${bc.id}">Compound ${displayNum}</label>
-      <select id="blend-comp-${bc.id}" onchange="updateBlendCompound(${bc.id},'compound');updateDisp(${bc.id});calc()">
-        ${getCompoundOptionsHTML()}
-      </select>
-    </div>
-    <div class="field">
-      <label>mg/ml</label>
-      <input id="blend-mg-${bc.id}" type="number" min="0" value="${bc.mgml}" oninput="updateBlendCompound(${bc.id},'mgml');calc()">
-    </div>
-    <div class="field">
-      <label>Purity %</label>
-      <input id="blend-pur-${bc.id}" type="number" min="0" max="100" value="${bc.purity}" oninput="updateBlendCompound(${bc.id},'purity');calc()">
-    </div>
-    <button class="remove-btn" onclick="removeBlendCompound(${bc.id})" title="Remove">×</button>
-  `;
+function renderBlendCompound(bc,displayNum){
+  var container=$('blendCompoundsContainer');if(!container)return;
+  var row=document.createElement('div');
+  row.className='blend-compound-row';row.id='blend-row-'+bc.id;row.setAttribute('data-row-id',bc.id);
+  row.innerHTML=
+    '<div class="field"><label id="blend-label-'+bc.id+'" for="blend-comp-'+bc.id+'">Compound '+displayNum+'</label>'+
+    '<select id="blend-comp-'+bc.id+'" data-field="compound">'+$('compound').innerHTML+'</select></div>'+
+    '<div class="field"><label for="blend-mg-'+bc.id+'">mg/ml</label><input id="blend-mg-'+bc.id+'" data-field="mg" type="number" min="0" value="'+bc.mgml+'"></div>'+
+    '<div class="field"><label for="blend-pur-'+bc.id+'">Purity %</label><input id="blend-pur-'+bc.id+'" data-field="pur" type="number" min="0" max="100" value="'+bc.purity+'"></div>'+
+    '<button class="remove-btn" data-action="remove" title="Remove" aria-label="Remove compound">\u00d7</button>'+
+    '<div class="field hidden" id="blend-dispwrap-'+bc.id+'" style="grid-column:1/-1"><label for="blend-disp-'+bc.id+'">Displacement (ml/g)</label>'+
+    '<input id="blend-disp-'+bc.id+'" data-field="disp" type="number" min="0" step="0.001" value="'+bc.disp+'"></div>';
   container.appendChild(row);
-  $(`blend-comp-${bc.id}`).value = bc.compound;
-  const hiddenDisp = document.createElement('input');
-  hiddenDisp.type = 'hidden';
-  hiddenDisp.id = `blend-disp-${bc.id}`;
-  hiddenDisp.value = bc.disp;
-  row.appendChild(hiddenDisp);
+  var s=$('blend-comp-'+bc.id);if(s)s.value=bc.compound;
 }
-
-function updateBlendCompound(id, field){
-  const bc = blendCompounds.find(b => b.id === id);
-  if(!bc) return;
-  if(field === 'compound') bc.compound = $(`blend-comp-${id}`).value;
-  else if(field === 'mgml') bc.mgml = parseFloat($(`blend-mg-${id}`).value) || 0;
-  else if(field === 'purity') bc.purity = parseFloat($(`blend-pur-${id}`).value) || 100;
+function updateBlendCompound(id,field){
+  var bc=null;for(var i=0;i<blendCompounds.length;i++){if(blendCompounds[i].id===id){bc=blendCompounds[i];break;}}
+  if(!bc)return;
+  if(field==='compound'){var e=$('blend-comp-'+id);if(e)bc.compound=e.value;}
+  else if(field==='mgml'){bc.mgml=Math.max(0,parseFloat($('blend-mg-'+id).value)||0);}
+  else if(field==='purity'){var n=parseFloat($('blend-pur-'+id).value);bc.purity=isNaN(n)?100:n;}
 }
-
 function updateBlendUI(){
-  const hasBlend = blendCompounds.length > 0;
-  $('blendCompoundsContainer').classList.toggle('hidden', !hasBlend);
-  $('blendTotalBar').classList.toggle('hidden', !hasBlend);
-  $('addCompoundBtn').classList.toggle('active', hasBlend);
-  const atMax = blendCompounds.length >= MAX_BLEND;
-  $('addCompoundBtn').disabled = atMax;
-  $('addCompoundBtn').textContent = atMax ? '✓' : '+';
-  $('addCompoundBtn').title = atMax ? 'Max 4 compounds' : 'Add compound';
+  var has=blendCompounds.length>0;
+  var c=$('blendCompoundsContainer'),bar=$('blendTotalBar'),btn=$('addCompoundBtn');
+  if(c)c.classList.toggle('hidden',!has);
+  if(bar)bar.classList.toggle('hidden',!has);
+  if(!btn)return;
+  btn.classList.toggle('active',has);
+  var atMax=blendCompounds.length>=MAX_BLEND;
+  btn.disabled=atMax;btn.textContent=atMax?'\u2713':'+';
+  btn.title=atMax?'Max 4 compounds':'Add compound';
 }
-
 function updateOilDensity(n){
-  if((n===1 && densOpen1) || (n===2 && densOpen2)) return;
-  const selId=n===1?'carrier1':'carrier2';
-  const densId=n===1?'oilDensity1':'oilDensity2';
-  const dens=$(densId);
-  if(dens) dens.value=getOilDensity(selId);
+  var selId=n===1?'carrier1':'carrier2',densId=n===1?'oilDensity1':'oilDensity2';
+  var sel=$(selId),dens=$(densId);if(!sel||!dens)return;
+  if(sel.value==='custom'){if(n===1&&!densOpen1)toggleDensEdit(1);if(n===2&&!densOpen2)toggleDensEdit(2);return;}
+  dens.value=oilDensityOf(selId);
 }
-
 function setMode(m){
   mode=m;
   $('btnVol').classList.toggle('active',m==='volume');
@@ -1216,347 +621,501 @@ function setMode(m){
   $('powField').classList.toggle('hidden',m!=='powder');
   calc();
 }
-
 function toggleOil2(){
   oil2On=!oil2On;
   $('oil2Field').classList.toggle('hidden',!oil2On);
   $('addOil2').classList.toggle('active',oil2On);
-  $('addOil2').textContent=oil2On?'−':'+';
+  $('addOil2').textContent=oil2On?'\u2212':'+';
   calc();
 }
-
-function toggleDispEdit(){
-  dispOpen=!dispOpen;
-  $('dispWrap').classList.toggle('hidden',!dispOpen);
-  txt('dispEditLabel', dispOpen?'Hide displacement':'Edit displacement');
-}
-
+function toggleDispEdit(){dispOpen=!dispOpen;$('dispWrap').classList.toggle('hidden',!dispOpen);txt('dispEditLabel',dispOpen?'Hide displacement':'Edit displacement');}
 function toggleDensEdit(n){
-  if(n===1){
-    densOpen1=!densOpen1;
-    $('densWrap1').classList.toggle('hidden',!densOpen1);
-    txt('densEditLabel1', densOpen1?'Hide density':'Edit density');
-  }else{
-    densOpen2=!densOpen2;
-    $('densWrap2').classList.toggle('hidden',!densOpen2);
-    txt('densEditLabel2', densOpen2?'Hide density':'Edit density');
-  }
+  if(n===1){densOpen1=!densOpen1;$('densWrap1').classList.toggle('hidden',!densOpen1);txt('densEditLabel1',densOpen1?'Hide density':'Edit density');}
+  else{densOpen2=!densOpen2;$('densWrap2').classList.toggle('hidden',!densOpen2);txt('densEditLabel2',densOpen2?'Hide density':'Edit density');}
 }
-
-function loadPresetRecipe(){
-  const sel = $('presetSelect');
-  const raw = sel.value;
-  if(!raw || raw === 'none'){
-    $('presetCard').classList.remove('loaded');
+function clearBlends(){
+  while(blendCompounds.length>0){var fid=blendCompounds[0].id;blendCompounds=blendCompounds.slice(1);var el=$('blend-row-'+fid);if(el&&el.parentNode)el.parentNode.removeChild(el);}
+  updateBlendUI();
+}
+function loadBuiltin(raw){
+  if(!raw||raw==='none'){$('presetCard').classList.remove('loaded');return;}
+  var p;try{p=JSON.parse(raw);}catch(e){return;}
+  clearBlends();
+  if(oil2On)toggleOil2();
+  $('purity').value=100;
+  var primaryC=p.blend?p.c1:p.c,primaryMg=p.blend?p.mg1:p.mg;
+  if(primaryC){if(hasOption($('compound'),primaryC))$('compound').value=primaryC;else{showAlert('warn','Not Found','Compound "'+primaryC+'" not in dropdown.');return;}}
+  if(typeof primaryMg==='number')$('mgml').value=primaryMg;
+  if(p.blend){[2,3,4].forEach(function(i){if(p['c'+i])addBlendCompound({c:p['c'+i],mg:p['mg'+i],pur:100,disp:D[p['c'+i]]||0.909});});}
+  if(typeof p.ba==='number')$('baPct').value=p.ba;
+  if(typeof p.bb==='number')$('bbPct').value=p.bb;
+  if(p.oil&&hasOption($('carrier1'),p.oil)){$('carrier1').value=p.oil;updateOilDensity(1);}
+  updateDisp(0);
+  blendCompounds.forEach(function(bc){updateDisp(bc.id);});
+  calc();flashCard();
+}
+function onPresetChange(){
+  var sel=$('presetSelect');var raw=sel?sel.value:'';
+  if(raw&&raw.indexOf('user:')===0){
+    var id=raw.slice(5);var r=urFind(id);
+    if(!r){toast('That saved recipe no longer exists.','warn');urRender();return;}
+    applyState(r.state);urActive=id;urRender();flashCard();
     return;
   }
+  urActive=null;
+  loadBuiltin(raw);
+  urRender();
+}
 
-  let p;
-  try { p = JSON.parse(raw); } catch(e){ return; }
-
-  while(blendCompounds.length > 0){
-    const firstId = blendCompounds[0].id;
-    blendCompounds = blendCompounds.slice(1);
-    const el = $(`blend-row-${firstId}`);
-    if(el) el.remove();
-  }
-
-  const primaryC = p.blend ? p.c1 : p.c;
-  const primaryMg = p.blend ? p.mg1 : p.mg;
-  if(primaryC){
-    if($('compound').querySelector(`option[value="${primaryC}"]`)){
-      $('compound').value = primaryC;
-    } else {
-      showAlert('warn', 'Not Found', `Compound "${primaryC}" not in dropdown.`);
-      return;
-    }
-  }
-  if(typeof primaryMg === 'number') $('mgml').value = primaryMg;
-
-  if(p.blend){
-    [2,3,4].forEach(i => {
-      if(p[`c${i}`]){
-        addBlendCompound({
-          c: p[`c${i}`],
-          mg: p[`mg${i}`],
-          pur: 100,
-          disp: D[p[`c${i}`]] || 0.909
-        });
-      }
+function captureState(){
+  var blends=blendCompounds.map(function(bc){
+    var de=$('blend-disp-'+bc.id);var dv=de?parseFloat(de.value):NaN;
+    return {c:bc.compound,mg:bc.mgml,pur:bc.purity,disp:isFinite(dv)&&dv>=0?dv:(D[bc.compound]||0.909)};
+  });
+  return {v:1,c:$('compound').value,mg:v('mgml'),pur:v('purity',100),disp:v('disp',.909),
+    ba:v('baPct'),bb:v('bbPct'),
+    oil1:$('carrier1').value,dens1:v('oilDensity1',oilDensityOf('carrier1')),
+    oil2On:oil2On,oil2:$('carrier2').value,oil2Pct:v('carrier2Pct',30),dens2:v('oilDensity2',oilDensityOf('carrier2')),
+    mode:mode,vol:v('totalVol',50),pow:v('availPow',10),blends:blends};
+}
+function applyState(s){
+  if(!s||typeof s!=='object')return;
+  var missing=[];
+  clearBlends();
+  var cSel=$('compound');
+  if(hasOption(cSel,s.c))cSel.value=s.c;else{cSel.value='custom';if(s.c)missing.push(s.c);}
+  $('mgml').value=Math.max(0,num(s.mg,250));
+  var pur=num(s.pur,100);$('purity').value=(pur>0&&pur<=100)?pur:100;
+  updateDisp(0);
+  var dv=num(s.disp,NaN);if(isFinite(dv)&&dv>=0)$('disp').value=dv;
+  if(s.c!=='custom'&&D[s.c]&&isFinite(dv)&&Math.abs(dv-D[s.c])>1e-9&&!dispOpen)toggleDispEdit();
+  $('baPct').value=num(s.ba,2);$('bbPct').value=num(s.bb,18);
+  var o1=$('carrier1');
+  if(hasOption(o1,s.oil1))o1.value=s.oil1;else o1.value='custom';
+  if(o1.value==='custom'&&!densOpen1)toggleDensEdit(1);
+  var d1=num(s.dens1,oilDensityOf('carrier1'));$('oilDensity1').value=Math.max(0,d1);
+  var t1=oilDensityOf('carrier1');
+  if(o1.value!=='custom'&&Math.abs(d1-t1)>1e-9&&!densOpen1)toggleDensEdit(1);
+  var want2=!!s.oil2On;if(want2!==oil2On)toggleOil2();
+  var o2=$('carrier2');
+  if(hasOption(o2,s.oil2))o2.value=s.oil2;else o2.value='custom';
+  if(oil2On&&o2.value==='custom'&&!densOpen2)toggleDensEdit(2);
+  $('carrier2Pct').value=num(s.oil2Pct,30);
+  $('oilDensity2').value=Math.max(0,num(s.dens2,oilDensityOf('carrier2')));
+  if(Array.isArray(s.blends)){
+    s.blends.filter(function(b){return b&&typeof b==='object';}).slice(0,MAX_BLEND).forEach(function(b){
+      var c=hasOption($('compound'),b.c)?b.c:'custom';
+      if(c==='custom'&&b.c)missing.push(b.c);
+      var bp=num(b.pur,100);
+      addBlendCompound({c:c,mg:Math.max(0,num(b.mg,100)),pur:(bp>0&&bp<=100)?bp:100,disp:Math.max(0,num(b.disp,D[c]||0.909))});
+    });
+    blendCompounds.forEach(function(bc,i){
+      var b=s.blends[i];if(!b)return;
+      var bd=num(b.disp,NaN);
+      if(isFinite(bd)&&bd>=0){var de=$('blend-disp-'+bc.id);if(de)de.value=bd;}
+      if(bc.compound==='custom'){var w=$('blend-dispwrap-'+bc.id);if(w)w.classList.remove('hidden');}
     });
   }
-
-  if(typeof p.ba === 'number') $('baPct').value = p.ba;
-  if(typeof p.bb === 'number') $('bbPct').value = p.bb;
-
-  if(p.oil){
-    const oilSel = $('carrier1');
-    if(oilSel.querySelector(`option[value="${p.oil}"]`)){
-      oilSel.value = p.oil;
-      updateOilDensity(1);
-    }
-  }
-
-  updateDisp(0);
-  blendCompounds.forEach(bc => updateDisp(bc.id));
+  setMode(s.mode==='powder'?'powder':'volume');
+  $('totalVol').value=Math.max(0,num(s.vol,50));
+  $('availPow').value=Math.max(0,num(s.pow,10));
   calc();
-
-  const card = $('presetCard');
-  card.classList.add('loaded');
-  setTimeout(()=>{ card.classList.remove('loaded'); }, 1500);
+  if(missing.length)showAlert('info','Loaded with substitutions','Unknown compound(s) "'+missing.join(', ')+'" set to Custom \u2014 check displacement.');
 }
 
-function showAlert(type, title, message){
-  const alertEl = $('alert');
-  alertEl.classList.remove('hidden','info','warn');
-  if(type==='info') alertEl.classList.add('info');
-  else if(type==='warn') alertEl.classList.add('warn');
-  txt('alertTitle', title + ':');
-  txt('alertText', message);
+function urLoad(){
+  try{var raw=localStorage.getItem(UR_KEY);if(!raw)return[];var a=JSON.parse(raw);if(!Array.isArray(a))return[];
+    return a.filter(function(r){return r&&typeof r.id==='string'&&typeof r.name==='string'&&r.state&&typeof r.state==='object';});
+  }catch(e){return[];}
 }
-
-function hideAlert(){
-  $('alert').classList.add('hidden');
+function urStore(list){try{localStorage.setItem(UR_KEY,JSON.stringify(list));return true;}catch(e){toast('Browser storage is full or blocked (private mode?).','warn');return false;}}
+function urFind(id){var l=urLoad();for(var i=0;i<l.length;i++){if(l[i].id===id)return l[i];}return null;}
+function urNewId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function urTotalMg(s){var t=num(s.mg,0);if(Array.isArray(s.blends))s.blends.forEach(function(b){t+=Math.max(0,num(b&&b.mg,0));});return t;}
+function urMeta(r){
+  var s=r.state||{};
+  var cn=compoundLabels[s.c]||s.c||'Custom';
+  var on=oilLabels[s.oil1]||s.oil1||'Oil';
+  var blend=Array.isArray(s.blends)&&s.blends.length?(' +'+s.blends.length+' blend'):'';
+  return cn+blend+' \u00b7 '+fmtMg(urTotalMg(s))+' mg/ml \u00b7 '+on;
+}
+function urSuggest(){
+  var total=v('mgml')+blendCompounds.reduce(function(s,b){return s+Math.max(0,b.mgml);},0);
+  var base=blendCompounds.length?'My blend':(selTxt('compound')||'My recipe');
+  return (base+' \u00b7 '+fmtMg(total)+' mg/ml').slice(0,60);
+}
+function urUpdateSummary(){
+  var s=captureState();
+  var cn=compoundLabels[s.c]||'Custom';
+  var blend=Array.isArray(s.blends)&&s.blends.length?(' +'+s.blends.length+' blend'):'';
+  var oil=oilLabels[s.oil1]||'Oil';
+  var oil2=s.oil2On?(' / '+(oilLabels[s.oil2]||'Oil')+' '+s.oil2Pct+'%'):'';
+  var size=s.mode==='powder'?(s.pow+' g powder'):(s.vol+' ml batch');
+  txt('urSummary',cn+blend+' \u00b7 '+fmtMg(urTotalMg(s))+' mg/ml \u00b7 '+oil+oil2+' \u00b7 BA '+s.ba+'% / BB '+s.bb+'% \u00b7 '+size);
+}
+function urRender(){
+  var sel=$('presetSelect');if(!sel)return;
+  var list=urLoad();
+  var g=$('urGroup');
+  if(!list.length){if(g&&g.parentNode)g.parentNode.removeChild(g);}
+  else{
+    if(!g){g=document.createElement('optgroup');g.id='urGroup';g.label='\u2605 My Recipes (this browser)';sel.insertBefore(g,sel.children[1]||null);}
+    while(g.firstChild)g.removeChild(g.firstChild);
+    list.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);}).forEach(function(r){
+      var o=document.createElement('option');o.value='user:'+r.id;o.textContent=r.name;g.appendChild(o);
+    });
+  }
+  var badge=$('presetCount');
+  if(badge)badge.textContent=sel.querySelectorAll('option:not([value="none"])').length+' recipes';
+  txt('urCount',list.length+' saved');
+  var bubble=$('urOpenCount');
+  if(bubble){bubble.textContent=list.length;bubble.classList.toggle('zero',list.length===0);}
+  var q=($('urSearch')&&$('urSearch').value||'').trim().toLowerCase();
+  var sort=($('urSort')&&$('urSort').value)||'new';
+  var view=list.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0||urMeta(r).toLowerCase().indexOf(q)>=0;});
+  view.sort(function(a,b){
+    if(sort==='name')return a.name.localeCompare(b.name);
+    if(sort==='mg')return urTotalMg(b.state)-urTotalMg(a.state);
+    return (b.ts||0)-(a.ts||0);
+  });
+  var box=$('urList');if(!box)return;
+  while(box.firstChild)box.removeChild(box.firstChild);
+  view.forEach(function(r){
+    var item=document.createElement('div');item.className='ur-item'+(r.id===urActive?' active':'');item.setAttribute('data-id',r.id);
+    var main=document.createElement('div');main.className='ur-item-main';
+    var nm=document.createElement('div');nm.className='ur-item-name';nm.textContent=r.name;
+    var meta=document.createElement('div');meta.className='ur-item-meta';
+    var dt=r.ts?new Date(r.ts).toLocaleDateString():'';
+    meta.textContent=urMeta(r)+(dt?' \u00b7 '+dt:'');
+    main.appendChild(nm);main.appendChild(meta);
+    var acts=document.createElement('div');acts.className='ur-item-actions';
+    [['load','Load','primary'],['overwrite','\u21ba',''],['rename','\u270e',''],['delete','\u00d7','danger']].forEach(function(a){
+      var b=document.createElement('button');b.className='ur-mini '+a[2];b.setAttribute('data-action',a[0]);b.textContent=a[1];
+      b.title=a[0]==='load'?'Load this recipe':a[0]==='overwrite'?'Overwrite with current inputs':a[0]==='rename'?'Rename':'Delete';
+      b.setAttribute('aria-label',b.title+' '+r.name);
+      acts.appendChild(b);
+    });
+    item.appendChild(main);item.appendChild(acts);box.appendChild(item);
+  });
+  var empty=$('urEmpty');
+  if(empty){
+    empty.classList.toggle('hidden',view.length>0);
+    empty.textContent=list.length===0?'No saved recipes yet. Dial in a formulation, then press Save preset above.':'No recipes match your search.';
+  }
+  if(urActive&&!urFind(urActive))urActive=null;
+  if(sel.value&&sel.value.indexOf('user:')===0&&!urFind(sel.value.slice(5)))sel.value='none';
+}
+function urSave(){
+  var inp=$('urName');if(!inp)return;
+  var name=(inp.value||'').trim().slice(0,60)||urSuggest();
+  var list=urLoad();
+  if(list.length>=UR_MAX){toast('Limit reached ('+UR_MAX+'). Delete some recipes first.','warn');return;}
+  var id=urNewId();
+  list.push({id:id,name:name,state:captureState(),ts:Date.now()});
+  if(!urStore(list))return;
+  inp.value='';urRender();urUpdateSummary();
+  toast('Saved \u201c'+name+'\u201d \u2014 it persists in this browser.','ok');
+}
+function urOverwrite(id){
+  var list=urLoad();var r=null;for(var i=0;i<list.length;i++){if(list[i].id===id){r=list[i];break;}}
+  if(!r){toast('Recipe not found.','warn');urRender();return;}
+  r.state=captureState();r.ts=Date.now();
+  if(urStore(list)){urRender();urUpdateSummary();toast('Updated \u201c'+r.name+'\u201d with current inputs.','ok');}
+}
+function urDelete(id){
+  var list=urLoad();var idx=-1;for(var i=0;i<list.length;i++){if(list[i].id===id){idx=i;break;}}
+  if(idx<0)return;
+  var removed=list.splice(idx,1)[0];
+  if(!urStore(list))return;
+  if(urActive===id){urActive=null;var sel=$('presetSelect');if(sel)sel.value='none';}
+  urRender();
+  toast('Deleted \u201c'+removed.name+'\u201d.','warn','Undo',function(){
+    var l=urLoad();l.splice(Math.min(idx,l.length),0,removed);
+    if(urStore(l)){urRender();toast('Restored \u201c'+removed.name+'\u201d.','ok');}
+  },6000);
+}
+function urRenameStart(item,id){
+  var r=urFind(id);if(!r)return;
+  var nm=item.querySelector('.ur-item-name');if(!nm||item.querySelector('.ur-rename-input'))return;
+  var original=r.name;
+  var input=document.createElement('input');input.type='text';input.className='ur-rename-input';input.maxLength=60;input.value=original;
+  nm.textContent='';nm.appendChild(input);input.focus();input.select();
+  var done=false;
+  function commit(save){
+    if(done)return;done=true;
+    var val=(input.value||'').trim().slice(0,60);
+    if(save&&val&&val!==original){
+      var list=urLoad();for(var i=0;i<list.length;i++){if(list[i].id===id){list[i].name=val;break;}}
+      if(urStore(list)){urRender();toast('Renamed to \u201c'+val+'\u201d.','ok');return;}
+    }
+    urRender();
+  }
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();commit(true);}else if(e.key==='Escape'){e.preventDefault();commit(false);}});
+  input.addEventListener('blur',function(){commit(true);});
+}
+function urExport(){
+  var list=urLoad();
+  if(!list.length){toast('Nothing to export yet.','info');return;}
+  try{
+    var blob=new Blob([JSON.stringify({app:'brewcalc-user-recipes',version:1,exported:new Date().toISOString(),recipes:list},null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download='brewcalc-my-recipes.json';
+    document.body.appendChild(a);a.click();a.parentNode.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},1000);
+    toast('Exported '+list.length+' recipe(s).','ok');
+  }catch(e){toast('This browser blocked the download.','warn');}
+}
+function urImport(file){
+  if(!file)return;
+  file.text().then(function(txt){
+    var data;try{data=JSON.parse(txt);}catch(e){toast('Import failed: not valid JSON.','warn');return;}
+    var arr=Array.isArray(data)?data:(data&&Array.isArray(data.recipes)?data.recipes:null);
+    if(!arr){toast('Import failed: no recipe list found.','warn');return;}
+    var list=urLoad();var ids={};list.forEach(function(r){ids[r.id]=1;});
+    var added=0,skipped=0;
+    arr.forEach(function(r){
+      if(!r||typeof r.name!=='string'||!r.state||typeof r.state!=='object'){skipped++;return;}
+      if(list.length+added>=UR_MAX){skipped++;return;}
+      var id=typeof r.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(r.id)?r.id:'';
+      if(!id||ids[id])id=urNewId();
+      ids[id]=1;
+      list.push({id:id,name:(r.name.trim().slice(0,60)||'Imported recipe'),state:r.state,ts:typeof r.ts==='number'?r.ts:Date.now()});
+      added++;
+    });
+    if(added&&urStore(list)){urRender();urUpdateSummary();toast('Imported '+added+' recipe(s)'+(skipped?', '+skipped+' skipped':'')+'.','ok');}
+    else if(!added)toast('No valid recipes in that file.','warn');
+  }).catch(function(){toast('Could not read that file.','warn');});
+}
+function urOpen(){
+  var m=$('urModal');if(!m)return;
+  urLastFocus=document.activeElement;
+  urUpdateSummary();
+  var inp=$('urName');if(inp&&!inp.value.trim())inp.value=urSuggest();
+  m.classList.remove('hidden');
+  document.body.style.overflow='hidden';
+  document.addEventListener('keydown',urTrap);
+  setTimeout(function(){if(inp){inp.focus();inp.select();}},30);
+}
+function urClose(){
+  var m=$('urModal');if(!m||m.classList.contains('hidden'))return;
+  m.classList.add('hidden');
+  document.body.style.overflow='';
+  document.removeEventListener('keydown',urTrap);
+  if(urLastFocus&&urLastFocus.focus)urLastFocus.focus();
+}
+function urTrap(e){
+  if(e.key==='Escape'){e.preventDefault();urClose();return;}
+  if(e.key!=='Tab')return;
+  var m=$('urModal');if(!m)return;
+  var nodes=m.querySelectorAll('button,input,select,[tabindex]:not([tabindex="-1"])');
+  var list=[];
+  for(var i=0;i<nodes.length;i++){var el=nodes[i];if(!el.disabled&&el.offsetParent!==null)list.push(el);}
+  if(!list.length)return;
+  var first=list[0],last=list[list.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
 }
 
 function calc(){
   hideAlert();
-
-  const baP=Math.max(0,Math.min(100,v('baPct')));
-  const bbP=Math.max(0,Math.min(100,v('bbPct')));
-  if(baP+bbP>100){
-    showAlert('warn', 'Error', 'Solvent percentages exceed 100%.');
-    renderEmpty();
-    return;
-  }
-
-  const c2P=oil2On?Math.max(0,Math.min(100,v('carrier2Pct'))):0;
-
-  const mg1=Math.max(0,v('mgml'));
-  const pur1=Math.max(.1,Math.min(100,v('purity',100)));
-  const disp1=Math.max(0,v('disp',.909));
-
-  let powder1=0, totalVol=0, yieldVol=0;
-  if(mode==='volume'){
-    yieldVol=Math.max(0,v('totalVol'));
-    totalVol=yieldVol;
-    powder1 = mg1>0 ? (totalVol*mg1/1000)/(pur1/100) : 0;
-  } else {
-    powder1=Math.max(0,v('availPow'));
-    totalVol = mg1>0 ? (powder1*(pur1/100)*1000)/mg1 : 0;
-    yieldVol=totalVol;
-  }
-
-  const compoundData = [];
-  let totalPowderVol = powder1 * disp1;
-  let totalPowderMass = powder1;
-
-  compoundData.push({
-    name: selTxt('compound'),
-    mass: powder1,
-    vol: powder1 * disp1,
-    mgml: mg1
+  var baP=clamp(v('baPct'),0,100),bbP=clamp(v('bbPct'),0,100);
+  if(baP+bbP>100){showAlert('warn','Error','Solvent percentages exceed 100%.');renderEmpty();return;}
+  var c2P=oil2On?clamp(v('carrier2Pct'),0,100):0;
+  var mg1=Math.max(0,v('mgml'));
+  var pur1=v('purity',100);
+  if(pur1<=0||pur1>100){showAlert('warn','Error','Purity must be greater than 0 and at most 100%.');renderEmpty();return;}
+  for(var k=0;k<blendCompounds.length;k++){var bp=blendCompounds[k].purity;if(bp<=0||bp>100){showAlert('warn','Error','Blend compound purity must be greater than 0 and at most 100%.');renderEmpty();return;}}
+  var disp1=Math.max(0,v('disp',.909));
+  var powder1=0,totalVol=0,yieldVol=0;
+  if(mode==='volume'){yieldVol=Math.max(0,v('totalVol'));totalVol=yieldVol;powder1=mg1>0?(totalVol*mg1/1000)/(pur1/100):0;}
+  else{powder1=Math.max(0,v('availPow'));totalVol=mg1>0?(powder1*(pur1/100)*1000)/mg1:0;yieldVol=totalVol;}
+  if(totalVol<=0){showAlert('info','Nothing to calculate',mode==='powder'?'Enter available powder and a target mg/ml for Compound 1.':'Enter a final batch volume.');renderEmpty();return;}
+  var compoundData=[];var totalPowderVol=powder1*disp1,totalPowderMass=powder1;
+  compoundData.push({name:selTxt('compound'),mass:powder1,vol:powder1*disp1,mgml:mg1});
+  blendCompounds.forEach(function(bc){
+    var mg=Math.max(0,bc.mgml),pur=bc.purity;
+    var de=$('blend-disp-'+bc.id);
+    var disp=de?Math.max(0,parseFloat(de.value)||(D[bc.compound]||0.909)):(D[bc.compound]||0.909);
+    var mass=mg>0?(totalVol*mg/1000)/(pur/100):0;var vol=mass*disp;
+    totalPowderVol+=vol;totalPowderMass+=mass;
+    compoundData.push({name:selTxt('blend-comp-'+bc.id),mass:mass,vol:vol,mgml:mg});
   });
-
-  blendCompounds.forEach((bc) => {
-    const mg = Math.max(0, bc.mgml);
-    const pur = Math.max(0.1, Math.min(100, bc.purity));
-    const dispEl = $(`blend-disp-${bc.id}`);
-    const disp = dispEl ? Math.max(0, parseFloat(dispEl.value) || 0.909) : 0.909;
-    const mass = mg > 0 ? (totalVol * mg / 1000) / (pur / 100) : 0;
-    const vol = mass * disp;
-    totalPowderVol += vol;
-    totalPowderMass += mass;
-    compoundData.push({
-      name: selTxt(`blend-comp-${bc.id}`),
-      mass, vol, mgml: mg
-    });
-  });
-
-  const vBa=totalVol*(baP/100);
-  const vBb=totalVol*(bbP/100);
-  const vRem=totalVol-totalPowderVol-vBa-vBb;
-
-  if(vRem<0){
-    showAlert('warn', 'Error', 'Saturation exceeded. Powder displacement + solvents exceed target volume.');
-    renderEmpty();
-    return;
-  }
-
-  const vC2=vRem*(c2P/100);
-  const vC1=vRem-vC2;
-
-  const wBa=vBa*DEN.ba;
-  const wBb=vBb*DEN.bb;
-
-  const c1Val=$('carrier1').value;
-  const c1Dens=densOpen1?v('oilDensity1',.95):getOilDensity('carrier1');
-  const wC1=vC1*c1Dens;
-
-  let wC2=0;
-  if(oil2On&&vC2>0){
-    const c2Dens=densOpen2?v('oilDensity2',.87):getOilDensity('carrier2');
-    wC2=vC2*c2Dens;
-  }
-
-  const totalMass=totalPowderMass+wBa+wBb+wC1+wC2;
-
-  const totalMgml = compoundData.reduce((s,c) => s + c.mgml, 0);
-  txt('blendTotalMgml', totalMgml.toFixed(0) + ' mg/ml');
-
-  const totalLiq=vBa+vBb+vC1+vC2;
-  let visc=0;
+  var totalMgml=compoundData.reduce(function(s,c){return s+c.mgml;},0);
+  txt('blendTotalMgml',fmtMg(totalMgml)+' mg/ml');
+  var vBa=totalVol*(baP/100),vBb=totalVol*(bbP/100);
+  var vRem=totalVol-totalPowderVol-vBa-vBb;
+  if(vRem<-1e-6){showAlert('warn','Error','Saturation exceeded. Powder displacement + solvents exceed target volume.');renderEmpty();return;}
+  vRem=Math.max(0,vRem);
+  var vC2=vRem*(c2P/100),vC1=vRem-vC2;
+  var wBa=vBa*DEN.ba,wBb=vBb*DEN.bb;
+  var c1Val=$('carrier1')?$('carrier1').value:'mct';
+  var c1Dens=Math.max(0,v('oilDensity1',oilDensityOf('carrier1')));
+  var wC1=vC1*c1Dens;var wC2=0;
+  if(oil2On&&vC2>0){wC2=vC2*Math.max(0,v('oilDensity2',oilDensityOf('carrier2')));}
+  var totalMass=totalPowderMass+wBa+wBb+wC1+wC2;
+  var totalLiq=vBa+vBb+vC1+vC2;var visc=null;
   if(totalLiq>0){
-    const tempC = 25;
-    const gm=k=>{
-      const baseV = VISC[k] || 50;
-      const tempCoef = TCO[k] || 0.03;
-      return baseV * Math.exp(-tempCoef * (tempC - 25));
-    };
-    
-    let lv=0;
+    var gm=function(key){return (VISC[key]||50)*Math.exp(-(TCO[key]||0.03)*(25-25));};
+    var lv=0;
     if(vBa>0)lv+=vBa*Math.log(gm('ba'));
     if(vBb>0)lv+=vBb*Math.log(gm('bb'));
     if(vC1>0)lv+=vC1*Math.log(gm(c1Val));
     if(vC2>0&&oil2On)lv+=vC2*Math.log(gm($('carrier2').value));
-    lv/=totalLiq;
-    
-    visc=Math.exp(lv)*Math.exp(totalMgml/1100);
+    lv/=totalLiq;visc=Math.exp(lv)*Math.exp(totalMgml/1100);
   }
-
-  const o1Name=selTxt('carrier1');
-  const o2Name=selTxt('carrier2');
-
-  const recipe=[];
-  compoundData.forEach((c, i) => {
-    recipe.push({
-      n: c.name,
-      v: c.mass.toFixed(3)+' g',
-      s: `${c.vol.toFixed(2)} ml disp`,
-      c: POWDER_HEX[i] || POWDER_HEX[0],
-      dot: POWDER_HEX[i] || POWDER_HEX[0],
-      topoff: false
-    });
-  });
-  recipe.push({n:'Benzyl Alcohol',v:wBa.toFixed(3)+' g',s:vBa.toFixed(2)+' ml',c:'#16a34a',dot:'#16a34a',topoff:false});
-  recipe.push({n:'Benzyl Benzoate',v:wBb.toFixed(3)+' g',s:vBb.toFixed(2)+' ml',c:'#ea580c',dot:'#ea580c',topoff:false});
-
-  const topoffIsOil2 = oil2On && vC2 > 0;
-  recipe.push({n:o1Name,v:wC1.toFixed(3)+' g',s:vC1.toFixed(2)+' ml',c:'#9333ea',dot:'#9333ea',topoff:!topoffIsOil2});
-  if(oil2On&&vC2>0) recipe.push({n:o2Name,v:wC2.toFixed(3)+' g',s:vC2.toFixed(2)+' ml',c:'#4f46e5',dot:'#4f46e5',topoff:true});
-
-  $('recipeList').innerHTML=recipe.map(r=>`
-    <div class="recipe-item${r.topoff?' topoff':''}">
-      <div class="recipe-name"><span class="d" style="background:${r.dot}"></span>${r.n}</div>
-      <div class="recipe-val"><strong style="color:${r.c}">${r.v}</strong><small>${r.s}</small></div>
-    </div>
-  `).join('');
-
+  var o1Name=selTxt('carrier1'),o2Name=selTxt('carrier2');
+  var recipe=[];
+  compoundData.forEach(function(c,i){if(c.mass>0)recipe.push({n:c.name,v:c.mass.toFixed(3)+' g',s:c.vol.toFixed(2)+' ml disp',c:HEX[i]||HEX[0],topoff:false});});
+  if(vBa>0)recipe.push({n:'Benzyl Alcohol',v:wBa.toFixed(3)+' g',s:vBa.toFixed(2)+' ml',c:'#16a34a',topoff:false});
+  if(vBb>0)recipe.push({n:'Benzyl Benzoate',v:wBb.toFixed(3)+' g',s:vBb.toFixed(2)+' ml',c:'#ea580c',topoff:false});
+  var top2=oil2On&&vC2>0;
+  if(vC1>0)recipe.push({n:o1Name,v:wC1.toFixed(3)+' g',s:vC1.toFixed(2)+' ml',c:'#9333ea',topoff:!top2});
+  if(top2)recipe.push({n:o2Name,v:wC2.toFixed(3)+' g',s:vC2.toFixed(2)+' ml',c:'#4f46e5',topoff:true});
+  var rl=$('recipeList');
+  if(rl)rl.innerHTML=recipe.map(function(r){return '<div class="recipe-item'+(r.topoff?' topoff':'')+'"><div class="recipe-name"><span class="d" style="background:'+r.c+'"></span>'+esc(r.n)+'</div><div class="recipe-val"><strong style="color:'+r.c+'">'+r.v+'</strong><small>'+r.s+'</small></div></div>';}).join('');
   txt('totalMass',totalMass.toFixed(3)+' g');
   txt('finalYield',yieldVol.toFixed(2)+' ml');
-  txt('viscosity','~'+visc.toFixed(1)+' cP');
-  $('viscosity').style.color=visc<35?'#16a34a':visc<65?'#ea580c':'#dc2626';
-
-  const pCost=v('costPowder',15),oCost=v('costOil',10),sCost=v('costSolvent',12),hCost=v('costHardware',1.5),vSize=Math.max(.1,v('vialSize',10));
-  const numVials=yieldVol>0?yieldVol/vSize:0;
-  const batchPowder=(totalPowderMass/10)*pCost;
-  const batchOil=((vC1+vC2)/100)*oCost;
-  const batchSolvent=((vBa+vBb)/100)*sCost;
-  const cpv=numVials>0?((batchPowder+batchOil+batchSolvent)/numVials)+hCost:0;
+  var ve=$('viscosity');
+  if(visc===null){txt('viscosity','\u2014');if(ve)ve.style.color='';}
+  else{txt('viscosity','~'+visc.toFixed(1)+' cP');if(ve)ve.style.color=visc<35?'#16a34a':visc<65?'#ea580c':'#dc2626';}
+  var pCost=Math.max(0,v('costPowder',15)),oCost=Math.max(0,v('costOil',10)),sCost=Math.max(0,v('costSolvent',12)),hCost=Math.max(0,v('costHardware',1.5)),vSize=Math.max(.1,v('vialSize',10));
+  var numVials=yieldVol>0?yieldVol/vSize:0;
+  var cpv=numVials>0?(((totalPowderMass/10)*pCost+((vC1+vC2)/100)*oCost+((vBa+vBb)/100)*sCost)/numVials)+hCost:0;
   txt('costPerVial','$'+cpv.toFixed(2));
-
-  const flaskLayers = [];
-  compoundData.forEach((c, i) => {
-    if(c.vol > 0){
-      flaskLayers.push({
-        name: c.name,
-        vol: c.vol,
-        color: POWDER_GRADS[i] || POWDER_GRADS[0],
-        hex: POWDER_HEX[i] || POWDER_HEX[0]
-      });
-    }
-  });
-  flaskLayers.push({name:'BA',vol:vBa,color:'url(#liqBa)',hex:'#16a34a'});
-  flaskLayers.push({name:'BB',vol:vBb,color:'url(#liqBb)',hex:'#ea580c'});
-  flaskLayers.push({name:o1Name,vol:vC1,color:'url(#liqOil1)',hex:'#9333ea'});
-  if(oil2On&&vC2>0) flaskLayers.push({name:o2Name,vol:vC2,color:'url(#liqOil2)',hex:'#4f46e5'});
-
-  updateFlask(flaskLayers, totalVol);
+  var layers=[];
+  compoundData.forEach(function(c,i){if(c.vol>0)layers.push({name:c.name,vol:c.vol,color:GRADS[i]||GRADS[0],hex:HEX[i]||HEX[0]});});
+  if(vBa>0)layers.push({name:'BA',vol:vBa,color:'url(#liqBa)',hex:'#16a34a'});
+  if(vBb>0)layers.push({name:'BB',vol:vBb,color:'url(#liqBb)',hex:'#ea580c'});
+  if(vC1>0)layers.push({name:o1Name,vol:vC1,color:'url(#liqOil1)',hex:'#9333ea'});
+  if(oil2On&&vC2>0)layers.push({name:o2Name,vol:vC2,color:'url(#liqOil2)',hex:'#4f46e5'});
+  updateFlask(layers,totalVol);
+  updatePhaseMap(layers,totalVol);
 }
-
 function renderEmpty(){
-  $('recipeList').innerHTML='';
-  txt('totalMass','0.000 g');
-  txt('finalYield','0.00 ml');
-  txt('viscosity','0 cP');
-  $('viscosity').style.color='';
-  txt('costPerVial','$0.00');
-  const g=$('flaskLayers');
-  const leg=$('legend');
-  if(g){ while(g.firstChild)g.removeChild(g.firstChild); }
-  if(leg){ leg.innerHTML='<div style="color:#888;font-size:10px;padding:6px;font-weight:600">Invalid inputs</div>'; }
+  var rl=$('recipeList');if(rl)rl.innerHTML='';
+  txt('totalMass','0.000 g');txt('finalYield','0.00 ml');txt('viscosity','0 cP');
+  var ve=$('viscosity');if(ve)ve.style.color='';
+  txt('costPerVial','$0.00');txt('blendTotalMgml','0 mg/ml');
+  var g=$('flaskLayers'),leg=$('legend');
+  if(g){while(g.firstChild)g.removeChild(g.firstChild);}
+  if(leg)leg.innerHTML='<div class="legend-empty">Invalid inputs</div>';
+  var pm=$('phaseMap');if(pm)pm.innerHTML='';
+  txt('phaseNote','');
 }
-
 function updateFlask(layers,totalVol){
-  const g=$('flaskLayers');
-  const leg=$('legend');
-  if(!g||!leg)return;
-
+  var g=$('flaskLayers'),leg=$('legend');if(!g||!leg)return;
   while(g.firstChild)g.removeChild(g.firstChild);
   leg.innerHTML='';
-
-  if(totalVol<=0||!isFinite(totalVol)){
-    leg.innerHTML='<div style="color:#888;font-size:10px;padding:6px;font-weight:600">Enter values</div>';
-    return;
-  }
-
-  const yTop=45,yBot=145,hTotal=yBot-yTop;
-
-  let curY=yBot;
-  layers.forEach((l,i)=>{
-    if(l.vol<=0||!isFinite(l.vol))return;
-    const ratio=l.vol/totalVol;
-    const h=ratio*hTotal;
-    if(h<0.3)return;
-    const newY=curY-h;
-
-    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
-    rect.setAttribute('x',0);
-    rect.setAttribute('y',newY);
-    rect.setAttribute('width',100);
-    rect.setAttribute('height',h);
-    rect.setAttribute('fill',l.color);
+  if(totalVol<=0||!isFinite(totalVol)){leg.innerHTML='<div class="legend-empty">Enter values</div>';return;}
+  var yBot=145,hTotal=100;
+  var drawable=layers.filter(function(l){return l.vol>0&&isFinite(l.vol)&&(l.vol/totalVol)*hTotal>=0.3;});
+  var curY=yBot;
+  drawable.forEach(function(l,i){
+    var h=(l.vol/totalVol)*hTotal,newY=curY-h;
+    var rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',0);rect.setAttribute('y',newY);rect.setAttribute('width',100);rect.setAttribute('height',h);rect.setAttribute('fill',l.color);
     g.appendChild(rect);
-
-    if(i<layers.length-1&&h>3){
-      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-      line.setAttribute('x1',0);line.setAttribute('x2',100);
-      line.setAttribute('y1',newY);line.setAttribute('y2',newY);
-      line.setAttribute('stroke','rgba(0,0,0,.3)');line.setAttribute('stroke-width',1);
-      g.appendChild(line);
+    if(i<drawable.length-1){
+      var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',0);line.setAttribute('x2',100);line.setAttribute('y1',newY);line.setAttribute('y2',newY);
+      line.setAttribute('stroke','rgba(0,0,0,.3)');line.setAttribute('stroke-width',1);g.appendChild(line);
     }
     curY=newY;
   });
-
-  layers.forEach(l=>{
+  layers.forEach(function(l){
     if(l.vol<=0||!isFinite(l.vol))return;
-    const pct=((l.vol/totalVol)*100).toFixed(1);
-    const item=document.createElement('div');
-    item.className='legend-item';
-    item.innerHTML=`
-      <span class="legend-dot" style="background:${l.hex}"></span>
-      <span class="legend-name">${l.name}</span>
-      <span class="legend-val">${pct}%</span>
-    `;
+    var pct=((l.vol/totalVol)*100).toFixed(1);
+    var item=document.createElement('div');item.className='legend-item';
+    item.innerHTML='<span class="legend-dot" style="background:'+l.hex+'"></span><span class="legend-name">'+esc(l.name)+'</span><span class="legend-val">'+pct+'%</span>';
     leg.appendChild(item);
   });
 }
+function updatePhaseMap(layers,totalVol){
+  var pm=$('phaseMap');if(!pm)return;
+  pm.innerHTML='';
+  if(totalVol<=0||!isFinite(totalVol)){txt('phaseNote','');return;}
+  layers.forEach(function(l){
+    if(l.vol<=0||!isFinite(l.vol))return;
+    var pct=(l.vol/totalVol)*100;
+    var seg=document.createElement('div');seg.className='phase-seg';seg.style.width=pct+'%';seg.style.background=l.hex;
+    seg.title=l.name+' \u00b7 '+pct.toFixed(1)+'%';
+    if(pct>=9){var s=document.createElement('span');s.textContent=Math.round(pct)+'%';s.style.color=textOn(l.hex);seg.appendChild(s);}
+    pm.appendChild(seg);
+  });
+  txt('phaseNote',layers.length+' phases \u00b7 volume basis');
+}
 
-window.addEventListener('DOMContentLoaded',()=>{
+function buildLabelMaps(){
+  var c=$('compound');if(c){for(var i=0;i<c.options.length;i++){compoundLabels[c.options[i].value]=c.options[i].text;}}
+  var o=$('carrier1');if(o){for(var j=0;j<o.options.length;j++){oilLabels[o.options[j].value]=o.options[j].text;}}
+}
+function wire(){
+  on('presetSelect','change',onPresetChange);
+  on('compound','change',function(){updateDisp(0);});
+  ['mgml','purity','totalVol','availPow','baPct','bbPct','disp','oilDensity1','oilDensity2','carrier2Pct','costPowder','costOil','costSolvent','costHardware','vialSize'].forEach(function(id){on(id,'input',calc);});
+  on('carrier1','change',function(){updateOilDensity(1);calc();});
+  on('carrier2','change',function(){updateOilDensity(2);calc();});
+  on('addCompoundBtn','click',function(){addBlendCompound();});
+  on('btnVol','click',function(){setMode('volume');});
+  on('btnPow','click',function(){setMode('powder');});
+  on('addOil2','click',toggleOil2);
+  on('dispEditBtn','click',toggleDispEdit);
+  on('densEditBtn1','click',function(){toggleDensEdit(1);});
+  on('densEditBtn2','click',function(){toggleDensEdit(2);});
+  var bc=$('blendCompoundsContainer');
+  if(bc){
+    bc.addEventListener('change',function(e){
+      var row=e.target.closest('[data-row-id]');if(!row)return;
+      var id=parseInt(row.getAttribute('data-row-id'),10);
+      if(e.target.getAttribute('data-field')==='compound'){updateBlendCompound(id,'compound');updateDisp(id);}
+    });
+    bc.addEventListener('input',function(e){
+      var row=e.target.closest('[data-row-id]');if(!row)return;
+      var id=parseInt(row.getAttribute('data-row-id'),10);
+      var f=e.target.getAttribute('data-field');
+      if(f==='mg'){updateBlendCompound(id,'mgml');calc();}
+      else if(f==='pur'){updateBlendCompound(id,'purity');calc();}
+      else if(f==='disp'){calc();}
+    });
+    bc.addEventListener('click',function(e){
+      var btn=e.target.closest('[data-action="remove"]');if(!btn)return;
+      var row=btn.closest('[data-row-id]');if(row)removeBlendCompound(parseInt(row.getAttribute('data-row-id'),10));
+    });
+  }
+  on('urOpenBtn','click',urOpen);
+  on('urCloseBtn','click',urClose);
+  on('urScrim','click',urClose);
+  on('urSaveBtn','click',urSave);
+  on('urName','keydown',function(e){if(e.key==='Enter'){e.preventDefault();urSave();}});
+  on('urSearch','input',urRender);
+  on('urSort','change',urRender);
+  on('urExportBtn','click',urExport);
+  on('urImportBtn','click',function(){var f=$('urFile');if(f)f.click();});
+  on('urFile','change',function(){var f=$('urFile');if(f&&f.files&&f.files[0]){urImport(f.files[0]);f.value='';}});
+  var ul=$('urList');
+  if(ul){
+    ul.addEventListener('click',function(e){
+      var btn=e.target.closest('[data-action]');if(!btn)return;
+      var item=btn.closest('[data-id]');if(!item)return;
+      var id=item.getAttribute('data-id');var act=btn.getAttribute('data-action');
+      if(act==='load'){var r=urFind(id);if(r){applyState(r.state);urActive=id;var sel=$('presetSelect');if(sel)sel.value='user:'+id;urRender();flashCard();urClose();toast('Loaded \u201c'+r.name+'\u201d.','ok');}}
+      else if(act==='overwrite'){urOverwrite(id);}
+      else if(act==='rename'){urRenameStart(item,id);}
+      else if(act==='delete'){urDelete(id);}
+    });
+  }
+}
+function init(){
+  buildLabelMaps();
+  wire();
   updateDisp(0);
   updateOilDensity(1);
+  updateOilDensity(2);
+  urRender();
   calc();
-});
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+})();
 </script>
 </body>
 </html>
