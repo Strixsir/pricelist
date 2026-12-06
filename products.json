@@ -1,0 +1,549 @@
+[
+  
+  {
+    "name": "Test Base/No Ester",
+    "batch": "TNE-FP-126",
+    "labLink": "https://verify.janoshik.com/tests/156900-TNE_BPKWVD6ESHIH",
+    "labResult": "89.93%",
+    "p100": 210,
+    "stock100": 12,
+    "p1k": 1250,
+    "s1k": 1
+  },
+    
+  {
+    "name": "Test Phenyl Prop",
+    "batch": "TTC-PP-12",
+    "labLink": "https://verify.janoshik.com/tests/202518-testosterone_pp_BLSIF27U3QRJ",
+    "labResult": "95.45%",
+    "p100": 240,
+    "stock100": 20,
+    "p1k": 1450,
+    "s1k": 1
+  },
+  
+
+  {
+    "name": "Test Prop",
+    "batch": "TTC-FP-126",
+    "labLink": "https://verify.janoshik.com/tests/156901-TP_5TZC4ED8B2CH",
+    "labResult": "89.29%",
+    "p100": 230,
+    "stock100": 8,
+    "p1k": 1450,
+    "s1k": 1
+  },
+
+  {
+    "name": "Test Cyp",
+    "batch": "TTC-FP-126",
+    "labLink": "https://verify.janoshik.com/tests/173309-Sample_1_T7A2NRVH9Y29",
+    "labResult": "95.43%",
+    "p100": 240,
+    "stock100": 10,
+    "p1k": 1500,
+    "s1k": 1
+  },
+  {
+    "name": "Test Ent",
+    "batch": "TTE-FP-125",
+    "labLink": "https://verify.janoshik.com/tests/148722-Sample_1_7PVJ4SXQXMFJ",
+    "labResult": "92.99%",
+    "p100": 240,
+    "stock100": 7,
+    "p1k": 1500,
+    "s1k": 1
+  },
+  {
+    "name": "Test Decanoate",
+    "batch": "TTD-FP-126",
+    "labLink": "https://verify.janoshik.com/tests/165853-sample_1_raws_NGH7QKFI772P",
+    "labResult": "96+%",
+    "p100": 260,
+    "stock100": 6,
+    "p1k": 1600,
+    "s1k": 1
+  },
+  {
+    "name": "Test Isocap (Caviar Of Test Esters)",
+    "batch": "TTD-IC-126",
+    "labLink": "https://verify.janoshik.com/tests/197473-Sample_9_7PFNTILM76EB",
+    "labResult": "96+",
+    "p100": 280,
+    "stock100": 22,
+    "p1k": 1990,
+    "s1k": 1
+  },
+  {
+    "name": "Test Un-Decanoate",
+    "batch": "TUDN-26",
+    "labLink": "https://verify.janoshik.com/tests/164150-Sample_1_S8DHGRVJQFT3",
+    "labResult": "96+%",
+    "p100": 260,
+    "stock100": 20,
+    "p1k": 1640,
+    "s1k": 1
+  },
+  {
+    "name": "Nandrolone Decanoate",
+    "batch": "NND-FP-126",
+    "labLink": "https://verify.janoshik.com/tests/156902-ND_ZBLQTAWM2TGM",
+    "labResult": "92.03%",
+    "p100": 360,
+    "stock100": 10,
+    "p1k": 2300,
+    "s1k": 1
+  },
+  {
+    "name": "Nandrolone phenylpropionate (NPP)",
+    "batch": "NPP-FP-26",
+    "labLink": "https://verify.janoshik.com/tests/164151-Sample_2_2JFUUAH97UZF",
+    "labResult": "89%",
+    "p100": 360,
+    "stock100": 10,
+    "p1k": 2300,
+    "s1k": 1
+  },
+  {
+    "name": "Boldenone Undecylenate (EQ)",
+    "batch": "C066-251",
+    "labLink": "https://verify.janoshik.com/tests/200211-sample_2_AHF16WUML7FQ",
+    "labResult": "94.35%",
+    "p100": 260,
+    "stock100": 10,
+    "p1k": 1800,
+    "s1k": 1
+  },
+   {
+    "name": "Turinabol",
+    "batch": "TB1",
+    "labLink": "https://verify.janoshik.com/tests/202518-testosterone_pp_BLSIF27U3QRJ",
+    "labResult": "AT JANO",
+    "p100": 900,
+    "stock100": 20,
+    "p1k": 7500,
+    "s1k": 1
+  },
+
+   {
+    "name": "Anavar Raw",
+     "batch": "Var001",
+    "labLink": "https://verify.janoshik.com/tests/206357-Anavar_raw_powder_S33NH3BY846D",
+    "labResult": "98+",
+    "p100": 1300,
+    "stock100": 5,
+    "p1k": 10000,
+    "s1k": 0
+  }, 
+   {
+    "name": "Anadrol/ Oxymetholone",
+     "batch": "Oxy001",
+    "labLink": "https://verify.janoshik.com/tests/211140-Sample_11_JAZ2TT3B59R5",
+    "labResult": "96+",
+    "p100": 380,
+    "stock100": 8,
+    "p1k": 2800,
+    "s1k": 0
+  }, 
+  
+  {
+    "name": "Dbol",
+    "batch": "C_1Db",
+    "labLink": "https://verify.janoshik.com/tests/197467-Sample_3_JXNDHAVTZ4YX",
+    "labResult": "91.24%",
+    "p100": 380,
+    "stock100": 8,
+    "p1k": 2800,
+    "s1k": 0
+  },
+  {
+    "name": "Winstrol",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/234391-sample_5_PER56PFJFRAU",
+    "labResult": "96+ %",
+    "p100": 380,
+    "stock100": 8,
+    "p1k": 2800,
+    "s1k": 0
+  },
+  {
+    "name": "Tren base/No Ester",
+    "batch": "TRB1",
+    "labLink": "https://verify.janoshik.com/tests/243261-Sample_2_WGIKCT9R38X7",
+    "labResult": "98+ %",
+    "p100": 800,
+    "stock100": 10,
+    "p1k": 6400,
+    "s1k": 1
+  },
+
+  {
+    "name": "Tren base/No Ester 50g",
+    "batch": "TRB1",
+    "labLink": "https://verify.janoshik.com/tests/243261-Sample_2_WGIKCT9R38X7",
+    "labResult": "98+ %",
+    "p100": 440,
+    "stock100": 10,
+    "p1k": 6400,
+    "s1k": 1
+  },
+  {
+    "name": "Tren Ent",
+    "batch": "TRE1",
+    "labLink": "https://verify.janoshik.com/tests/197466-Sample_2_4PUFV66V7DBT",
+    "labResult": "98+ %",
+    "p100": 750,
+    "stock100": 10,
+    "p1k": 6500,
+    "s1k": 1
+  },
+    {
+    "name": "Tren Ent 50g",
+    "batch": "TRE1",
+    "labLink": "https://verify.janoshik.com/tests/197466-Sample_2_4PUFV66V7DBT",
+    "labResult": "98+ %",
+    "p100": 400,
+    "stock100": 10,
+    "p1k": 6500,
+    "s1k": 1
+  },
+  {
+    "name": "Tren Ace",
+    "batch": "TRA1",
+    "labLink": "https://verify.janoshik.com/tests/197469-Sample_5_995NZMN5LEAF",
+    "labResult": "88.5 %",
+    "p100": 750,
+    "stock100": 10,
+    "p1k": 6500,
+    "s1k": 1
+  },
+    {
+    "name": "Tren Ace 50g",
+    "batch": "TRA1",
+    "labLink": "https://verify.janoshik.com/tests/197469-Sample_5_995NZMN5LEAF",
+    "labResult": "88.5 %",
+    "p100": 400,
+    "stock100": 10,
+    "p1k": 6500,
+    "s1k": 1
+  },
+    {
+    "name": "Mast Prop 100g",
+    "batch": "MP1",
+    "labLink": "https://janoshik.com/tests/212062-Sample_3_C8442ZU5XPFD",
+    "labResult": "94%",
+    "p100": 990,
+    "stock100": 5,
+    "p1k": 8000,
+    "s1k": 1
+  },
+      {
+    "name": "Mast Prop 50g (yeah its 50 grams)" ,
+    "batch": "MP1",
+    "labLink": "https://janoshik.com/tests/212062-Sample_3_C8442ZU5XPFD",
+    "labResult": "94%",
+    "p100": 540,
+    "stock100": 5,
+    "p1k": 8500,
+    "s1k": 0
+  },
+   {
+    "name": "Mast E 100g",
+    "batch": "ME1",
+    "labLink": "https://verify.janoshik.com/tests/224094-Sample_2_K9LAIRJJT32Y",
+    "labResult": "96% +",
+    "p100": 990,
+    "stock100": 5,
+    "p1k": 8000,
+    "s1k": 1
+  },
+      {
+    "name": "Mast E 50g (yeah its 50 grams)" ,
+    "batch": "ME1",
+    "labLink": "https://verify.janoshik.com/tests/224094-Sample_2_K9LAIRJJT32Y",
+    "labResult": "96% +",
+    "p100": 540,
+    "stock100": 5,
+    "p1k": 8500,
+    "s1k": 0
+  },
+     {
+    "name": "Tren A 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "--",
+    "p100": 70,
+    "stock100": 5
+  },
+   {
+    "name": "Tren E 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "--",
+    "p100": 70,
+    "stock100": 5
+  },
+    {
+    "name": "Mast E 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "--",
+    "p100": 100,
+    "stock100": 5
+  },
+   {
+    "name": "Mast P 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "--",
+    "p100": 100,
+    "stock100": 5
+  },
+  {
+    "name": "Turinabol 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "--",
+    "p100": 90,
+    "stock100": 5
+  },
+  
+  {
+    "name": "Proviron",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197472-Sample_8_GJ3NI9I4G3QC",
+    "labResult": "96+",
+    "p100": 100,
+    "stock100": 0
+  },
+    {
+    "name": "DHT No Ester 10g",
+    "category": "addon",
+    "batch": "DHT001",
+    "labLink": "https://verify.janoshik.com/tests/240923-Sample_3_C71X3HNF61GH",
+    "labResult": "98+",
+    "p100": 60,
+    "stock100": 0
+  },
+  {
+    "name": "Anavar",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/206357-Anavar_raw_powder_S33NH3BY846D",
+    "labResult": "98+",
+    "p100": 100,
+    "stock100": 100
+  },
+  {
+    "name": "Anadrol",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/209876-TEST_UNDEC_320MGML_2WTEZ8CA7IMR",
+    "labResult": "96+ %",
+    "p100": 60,
+    "stock100": 18
+  },
+    {
+    "name": "tren Base",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/243260-Sample_1_5AEWZJQUU6VI",
+    "labResult": "98+ %",
+    "p100": 80,
+    "stock100": 18
+  },
+  {
+    "name": "D-Bol 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "https://verify.janoshik.com/tests/197467-Sample_3_JXNDHAVTZ4YX",
+    "labResult": "91.24%",
+    "p100": 50,
+    "stock100": 50
+  },
+  {
+    "name": "Winstrol 10g",
+    "category": "addon",
+    "batch": "--",
+    "labLink": "At Jano",
+    "labResult": "At Jano",
+    "p100": 55,
+    "stock100": 50
+  },
+  {
+    "name": "fluoxymesterone(Halo)",
+    "category": "addon",
+    "batch": "h1",
+    "labLink": "https://verify.janoshik.com/tests/197470-Sample_6_E99C5ZM6NC5S",
+    "labResult": "96+",
+    "p100": 400,
+    "stock100": 7
+  },
+
+    {
+    "name": "Mast P 100",
+    "category": "oil",
+    "batch": "makes you horny",
+    "labLink":  "https://verify.janoshik.com/tests/238103-Sample_3_T4XGN3D85G8D",
+    "labResult": "97 mg/ml",
+    "p100": 90,
+    "stock100": 10
+  },
+      {
+    "name": "Mast E 200",
+    "category": "oil",
+    "batch": "Did i even pin something Level",
+    "labLink": "https://verify.janoshik.com/tests/197476-Sample_12_M537561RBAXA",
+    "labResult": "206 mg/ml",
+    "p100": 129,
+    "stock100": 10
+        
+  },
+
+  {
+    "name": "Tren Enanthate 200",
+    "category": "oil",
+    "batch": "Smooth",
+    "labLink": "https://verify.janoshik.com/tests/211320-Sample_1_YZQ47ZXLN7CX",
+    "labResult": "201 mg/ml",
+    "p100": 120,
+    "stock100": 10
+  },
+  {
+    "name": "Tren Acetate 150",
+    "category": "oil",
+    "batch": "33% Castor Added",
+    "labLink": "https://verify.janoshik.com/tests/211322-Sample_3_STMZN4GU25U4",
+    "labResult": "150 mg/ml",
+    "p100": 90,
+    "stock100": 10
+  },
+
+  {
+    "name": "Test Enanthate 250",
+    "category": "oil",
+    "batch": "Smooth butter NO PIP issue",
+    "labLink": "https://verify.janoshik.com/tests/223185-Sample_1_YZ78L7DXBHG8",
+    "labResult": "250 mg/ml",
+    "p100": 48,
+    "stock100": 10
+  },
+  {
+    "name": "Test Cypionate 250",
+    "category": "oil",
+    "batch": "Vanilla Cyp",
+    "labLink": "https://verify.janoshik.com/tests/211324-Sample_5_A7R3M6ALXVD3",
+    "labResult": "249 mg/ml",
+    "p100": 45,
+    "stock100": 10
+  },
+  {
+    "name": "Test Decanoate 500",
+    "category": "oil",
+    "batch": "Butter Smooth",
+    "labLink": "https://verify.janoshik.com/tests/211321-Sample_2_UUWP9MRQBXR8",
+    "labResult": "524 mg/ml",
+    "p100": 90,
+    "stock100": 10
+  },
+  {
+    "name": "Nandrolone Decanoate 200",
+    "category": "oil",
+    "batch": "Good ol Deca",
+    "labLink": "https://verify.janoshik.com/tests/211326-Sample_7_HK4WWN1N2PXB",
+    "labResult": "205 mg/ml",
+    "p100": 54,
+    "stock100": 10
+  },
+   {
+    "name": "Sustanon 250",
+    "category": "oil",
+    "batch": "50% Castor/50% MCT",
+    "labLink": "https://verify.janoshik.com/tests/241620-Sample_4_5ARZS5Q27U4H",
+    "labResult": "260 mg/ml",
+    "p100": 60,
+    "stock100": 10
+  },
+  {
+    "name": "NPP 150",
+    "category": "oil",
+    "batch": "its NPP alright",
+    "labLink": "https://verify.janoshik.com/tests/223186-Sample_2_76M8W94GNV89",
+    "labResult": "151 mg/ml",
+    "p100": 60,
+    "stock100": 10
+  },
+  {
+    "name": "EQ 250",
+    "category": "oil",
+    "batch": "Smooth",
+    "labLink": "https://verify.janoshik.com/tests/211325-Sample_6_64P36R4HB7K7",
+    "labResult": "264 mg/ml",
+    "p100": 54,
+    "stock100": 10
+  },
+  {
+    "name": "Boldenone Cypionate 200",
+    "category": "oil",
+    "batch": "Slight PIP with Shallow Pin",
+    "labLink": "https://verify.janoshik.com/tests/211323-Sample_4_BJ7AF24IP6IA",
+    "labResult": "200 mg/ml",
+    "p100": 90,
+    "stock100": 0
+  },
+    {
+    "name": "TNE 75 Anadrol 50 Preworkout Blend",
+    "category": "oil",
+    "batch": "001TNEA Castor",
+    "labLink": "https://verify.janoshik.com/tests/238102-Sample_2_YSGDAW4GY3XD",
+    "labResult": "71 mg TNE/ 50 mg Anadrol per ml",
+    "p100": 60,
+    "stock100": 10
+  },
+    {
+    "name": "Proviron 17mg/ml",
+    "category": "oil",
+    "batch": "001P Castor",
+    "labLink": "https://verify.janoshik.com/tests/241621-Sample_5_48T9N7Z7RI1W",
+    "labResult": "17",
+    "p100": 72,
+    "stock100": 10
+  },
+  {
+    "name": "Test propionate 100",
+    "category": "oil",
+    "batch": "Short Ester",
+    "labLink": "https://verify.janoshik.com/tests/238101-Sample_1_KMRGFWYBBHZ6",
+    "labResult": "108 mg/ml",
+    "p100": 35,
+    "stock100": 10
+  },
+    {
+    "name": "TREN Base 50 mg/ml",
+    "category": "oil",
+    "batch": "TRB1",
+    "labLink": "https://verify.janoshik.com/tests/238101-Sample_1_KMRGFWYBBHZ6",
+    "labResult": "AT JANO",
+    "p100": 60,
+    "stock100": 10
+  },
+    
+    {
+    "name": "Darwin -    Tren Base 30/ TNE 30/ Halo 6/Tbol 30",
+    "category": "oil",
+    "batch": "D1",
+    "labLink": "https://verify.janoshik.com/tests/238101-Sample_1_KMRGFWYBBHZ6",
+    "labResult": "AT JANO",
+    "p100": 72,
+    "stock100": 10
+  }
+
+
+
+]
