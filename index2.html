@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Price List</title>
+    <style>
+        :root {
+            --primary-red: #d93025;
+            --text-color: #3c4043;
+            --border-color: #e0e0e0;
+            --disabled-color: #9aa0a6;
+            --blue-link: #1a73e8;
+            --addon-bg: #fdfaf6;
+            --oil-bg: #f4fbfe;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-color);
+            line-height: 1.5;
+            padding: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            background-color: #f8f9fa;
+        }
+
+        h1 { text-align: center; margin-bottom: 15px; }
+        
+        h2.section-title {
+            margin-top: 40px;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            color: #333;
+            border-bottom: 2px solid var(--primary-red);
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (min-width: 900px) {
+            body { max-width: 1300px; }
+            .main-layout { grid-template-columns: 2fr 1fr; }
+            .cart-container {
+                position: sticky;
+                top: 20px;
+                z-index: 100;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            text-decoration: none;
+            color: #555;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.2s ease-in-out;
+            font-size: 1.05rem;
+        }
+
+        .nav-tab:hover { background-color: #e8eaed; color: var(--blue-link); }
+        .nav-tab.active {
+            color: white;
+            background-color: var(--blue-link);
+            box-shadow: 0 2px 4px rgba(26, 115, 232, 0.3);
+        }
+
+        .note, .discount-note, .addon-note {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .note { background: #fff5f5; border: 1px solid #ffcdd2; color: #b71c1c; font-size: 0.9rem; }
+        .discount-note { background: #e6f4ea; border: 1px solid #ceead6; color: #137333; font-size: 0.95rem; }
+        .addon-note { background: #fff8e1; border: 1px solid #ffecb3; color: #f57f17; font-size: 0.9rem; font-weight: bold; padding: 12px; margin-bottom: 15px; }
+
+        .discount-tiers {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+
+        .discount-tier { background: white; padding: 6px 12px; border-radius: 20px; border: 1px dashed #137333; font-size: 0.9rem; }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+
+        .price-table { width: 100%; border-collapse: collapse; background: white; min-width: 800px; }
+        .price-table.addon-table { background: var(--addon-bg); min-width: 600px; }
+        .price-table.oil-table { background: var(--oil-bg); min-width: 650px; }
+
+        th { background-color: #fcfcfc; padding: 15px; text-align: left; border-bottom: 2px solid var(--border-color); font-weight: 600; white-space: nowrap; }
+        .addon-table th { background-color: #fdfaf6; border-bottom: 2px solid #ffecb3; }
+        .oil-table th { background-color: #f4fbfe; border-bottom: 2px solid #b3e5fc; }
+
+        .header-red { color: var(--primary-red); font-size: 1.1rem; }
+
+        td { padding: 12px 15px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        .addon-table td { border-bottom: 1px solid #ffecb3; }
+        .oil-table td { border-bottom: 1px solid #b3e5fc; }
+
+        .compound-name { font-weight: bold; }
+        .batch-no { font-family: monospace; font-size: 0.85rem; color: #666; }
+        .lab-link { color: var(--blue-link); text-decoration: none; font-weight: 500; }
+        .lab-link:hover { text-decoration: underline; }
+        
+        /* New Sticker CSS for Finished Oils */
+        .sticker-cell {
+            width: 130px;
+            padding-left: 15px;
+            padding-right: 5px;
+            text-align: center;
+        }
+        .oil-sticker {
+            width: 112px;
+            height: 112px;
+            object-fit: contain;
+            border-radius: 14px; /* Soft edges like a sticker, slightly larger for bigger image */
+            background-color: white; /* Fallback for transparent images */
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.12)); /* Sticker shadow effect */
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #fff;
+        }
+
+        button.action-btn { background: none; border: none; color: var(--blue-link); text-decoration: underline; cursor: pointer; font-size: 0.9rem; padding: 8px 0; white-space: nowrap; }
+        button.action-btn:hover:not(:disabled) { color: #174ea6; }
+        button.action-btn:disabled { color: var(--disabled-color); text-decoration: none; cursor: not-allowed; font-style: italic; }
+
+        .cart-container { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid var(--border-color); }
+        .cart-title { font-size: 1.5rem; margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .cart-items { list-style: none; padding: 0; margin: 15px 0; }
+        .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #eee; align-items: center; }
+        .cart-item-details { display: flex; align-items: center; gap: 10px; }
+        .cart-item-info { display: flex; flex-direction: column; }
+        .cart-item-name { font-weight: bold; font-size: 1rem; }
+        .cart-item-batch { font-size: 0.8rem; color: #777; font-family: monospace; }
+        .cart-item-controls { display: flex; align-items: center; gap: 5px; }
+        .qty-btn { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #ccc; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #555; padding: 0; line-height: 1; }
+        .qty-btn:hover { background: #eee; }
+        .qty-display { min-width: 20px; text-align: center; font-size: 0.95rem; font-weight: bold; }
+        .cart-item-price { font-weight: bold; color: #333; text-align: right; }
+        .cart-item-discount { font-size: 0.75rem; color: #137333; font-weight: normal; margin-left: 5px; }
+        
+        .total-summary { margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+        .total-row { display: flex; justify-content: space-between; font-size: 1rem; color: #555; margin-bottom: 5px; }
+        
+        #min-order-msg { color: var(--primary-red); font-size: 0.9rem; font-weight: bold; text-align: center; margin-top: 10px; display: none; }
+
+        .checkout-btn {
+            display: block; width: 100%; background-color: var(--blue-link); color: white; text-align: center; padding: 15px; border-radius: 6px; margin-top: 10px; font-weight: bold; border: none; cursor: pointer; transition: background 0.2s;
+        }
+        .checkout-btn:hover { background-color: #174ea6; }
+        .checkout-btn:disabled { background-color: var(--disabled-color); cursor: not-allowed; }
+        .empty-msg { color: #888; font-style: italic; }
+
+        .sfx-overlay {
+            position: fixed; z-index: 2000; pointer-events: none; display: none;
+            transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .sfx-overlay.active { display: block; }
+        .sfx-overlay img { max-width: 300px; max-height: 300px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); display: block; }
+
+        #order-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000;
+            align-items: flex-start; justify-content: center; overflow-y: auto; padding: 40px 20px; box-sizing: border-box;
+        }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; max-width: 550px; width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.2); position: relative; margin: auto; }
+
+        .modal-instruction { margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 6px; border: 1px solid #eee; display: flex; flex-direction: column; align-items: center; }
+        .email-copy-wrapper { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .btn-mini-copy { background: #e0e0e0; border: 1px solid #ccc; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; color: #333; font-weight: bold; }
+        .btn-mini-copy:hover { background: #d0d0d0; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #444; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+
+        .copy-group { margin-top: 20px; padding-top: 20px; border-top: 2px solid #f0f0f0; }
+        #order-text-area { width: 100%; height: 220px; resize: none; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 0.85rem; background: #f9f9f9; box-sizing: border-box; padding: 10px; margin-bottom: 10px; }
+
+        .primary-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        .btn-copy { background: #34a853; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        
+        .close-icon { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; font-weight: bold; color: #aaa; cursor: pointer; transition: color 0.2s ease; line-height: 1; }
+        .close-icon:hover { color: var(--primary-red); }
+        .btn-copy:disabled { background: #ccc; cursor: not-allowed; }
+        .success-msg { font-size: 0.8rem; color: #34a853; text-align: center; height: 1.2em; margin-top: 5px; font-weight: bold; }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .nav-tabs { flex-direction: column; align-items: center; gap: 5px; }
+            .nav-tab { width: 100%; text-align: center; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Product Catalog</h1>
+
+    <div class="nav-tabs">
+        <a href="https://t.me/+FG_XLYF7UFQxZjg1" class="nav-tab active">🚀🌍 Telegram Group</a>
+        <a href="brew2.html" class="nav-tab">🧪 Homebrew Calculator</a>
+    </div>
+
+    <div class="note">
+        <strong style="font-size: 1.05rem;">What is this Pre-order thing?</strong><br> 
+        For KG quantities, I need to source the raws first as I don’t keep large stock on hand.<br>
+        On Monday, I send a person to Gujarat to buy the Pre-ordered Amount. It reaches me by Thursday and is then Parcelled.
+        <div style="margin-top: 15px; padding: 10px; background-color: white; border: 2px dashed var(--primary-red); border-radius: 6px; font-weight: 800; color: var(--primary-red); font-size: 0.95rem; box-shadow: 0 2px 4px rgba(217, 48, 37, 0.1);">
+            ⚡ Retail Stock can go out of stock, but Pre-orders are ALWAYS available!
+        </div>
+    </div>
+
+    <div class="discount-note">
+        <strong style="font-size: 1.05rem;">🔥 Retail Bulk Discounts (Same Item)</strong>
+        <div class="discount-tiers">
+            <span class="discount-tier">200g: 5% Off</span>
+            <span class="discount-tier">300g: 10% Off</span>
+            <span class="discount-tier">400g: 15% Off</span>
+            <span class="discount-tier">500g: 20% Off</span>
+        </div>
+        <div style="font-size: 0.8rem; margin-top: 10px;">*Applies automatically in cart (Max 500g per item). For more, use 1KG Pre-order.</div>
+    </div>
+
+    <div class="main-layout">
+        
+        <div class="tables-section">
+            <!-- Raws Table -->
+            <h2 class="section-title" style="margin-top: 0;">Raw Powders</h2>
+            <div class="table-wrapper">
+                <table class="price-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Batch No</th>
+                            <th>Lab Test</th>
+                            <th>Stock (100G)</th>
+                            <th class="header-red">Retail (100G)</th>
+                            <th></th>
+                            <th class="header-red">Pre_order (KG)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-list">
+                        <tr><td colspan="8" style="text-align:center; padding: 20px;">Loading Inventory...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Addons Table -->
+            <h2 class="section-title">Exclusive Add-ons</h2>
+            <div class="addon-note">
+                Add up to 10g of Add-ons for every 100g of Raws in your cart! (Example: Buy 300g of Test, unlock up to 30g of Anavar, Dbol, Etc).
+            </div>
+            <div class="table-wrapper">
+                <table class="price-table addon-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Batch No</th>
+                            <th>Lab Test</th>
+                            <th>Stock (10G units)</th>
+                            <th class="header-red">Retail (10G)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="addon-list"></tbody>
+                </table>
+            </div>
+
+            <!-- Oils Table -->
+            <h2 class="section-title">Finished Oils</h2>
+            <div style="margin-top: -10px; margin-bottom: 15px; background: #fff1f0; padding: 10px; border-left: 5px solid var(--primary-red); color: var(--primary-red); font-size: 1.1rem; font-weight: 900; text-shadow: 0 0 8px rgba(217, 48, 37, 0.4); border-radius: 4px;">
+        ⚠️ Note: Vials are 30 ML or oil, not 10 ML.
+    </div>
+            <div class="table-wrapper">
+                <table class="price-table oil-table">
+                    <thead>
+                        <tr>
+                            <th class="sticker-cell">Logo</th> <!-- Added New Header for Image -->
+                            <th>Name</th>
+                            <th>Batch No</th>
+                            <th>Lab Test</th>
+                            <th>Stock (30 ML)</th>
+                            <th class="header-red">Price (30 ML)</th>
+                            <th style="color: #555; font-size: 0.95rem;">What you pay per 10 ML</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="oil-list"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sticky Cart -->
+        <div class="cart-container">
+            <h2 class="cart-title">Your Selection</h2>
+            <ul id="cart-items" class="cart-items">
+                <li class="empty-msg">No items selected yet</li>
+            </ul>
+            
+            <div id="cart-summary" class="total-summary" style="display: none;">
+                <div class="total-row">
+                    <span>Subtotal:</span>
+                    <span>$<span id="cart-subtotal">0</span></span>
+                </div>
+                <div class="total-row">
+                    <span>Shipping:</span>
+                    <span>$35</span>
+                </div>
+                <div class="total-row grand-total" style="font-size: 1.25rem; font-weight: bold; margin-top: 10px; padding-top: 10px; border-top: 2px solid #eee;">
+                    <span>Grand Total:</span>
+                    <span>$<span id="cart-total">0</span></span>
+                </div>
+            </div>
+
+            <div id="min-order-msg">Minimum order amount of $200 before shipping is required.</div>
+            <button class="checkout-btn" id="checkout-btn" onclick="openCheckoutModal()">Place Order</button>
+        </div>
+
+    </div>
+
+    <!-- Order Modal -->
+    <div id="order-modal">
+        <div class="modal-content">
+            <span class="close-icon" onclick="closeModal()">&times;</span>
+            <h3 style="margin-top:0; padding-right: 30px;"> Complete Your Order</h3>
+            
+            <div class="modal-instruction">
+                <div class="email-copy-wrapper">
+                    <p style="margin: 0; font-size: 1.05rem;">Send order to: <strong style="color: var(--primary-red);" id="vendor-email-text">strixsir@proton.me</strong></p>
+                    <button class="btn-mini-copy" onclick="copyVendorEmail()">Copy</button>
+                </div>
+                <p style="margin: 0; font-size: 0.85rem; color: #555;">You will Receive a crypto payment address in 12 Hours.</p>
+                <div id="email-copy-status" style="font-size: 0.75rem; color: #34a853; height: 1em; margin-top: 4px; font-weight: bold;"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>  Name:</label>
+                <input type="text" id="ship-name" class="form-input" placeholder="First & Last Name" oninput="updateOrderText()">
+            </div>
+            <div class="form-group">
+                <label>  Address:</label>
+                <div style="color: var(--primary-red); font-size: 0.8rem; margin-bottom: 5px;">* Only enter Real name and address, Add Any info Needed to be added like Email/Mobile No. if case of Lockers or something</div>
+                <textarea id="ship-address" class="form-input" style="height: 60px" placeholder="Street, City, State, ZIP, Country" oninput="updateOrderText()"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label> Select Crypto Network:</label>
+                <div style="display: flex; gap: 15px; margin-top: 5px; font-size: 0.9rem;">
+                    <label style="cursor: pointer;"><input type="radio" name="crypto-network" value="USDT TRC 20" checked onchange="toggleCustomCrypto()"> USDT TRC 20</label>
+                    <label style="cursor: pointer;"><input type="radio" name="crypto-network" value="USDT ERC 20" onchange="toggleCustomCrypto()"> USDT ERC 20</label>
+                    <label style="cursor: pointer;"><input type="radio" name="crypto-network" value="BTC" onchange="toggleCustomCrypto()"> BTC</label>
+                    <label style="cursor: pointer;"><input type="radio" name="crypto-network" value="Other" onchange="toggleCustomCrypto()"> Other</label>
+                </div>
+                <div id="custom-crypto-container" style="display: none; margin-top: 10px;">
+                    <input type="text" id="custom-crypto-input" class="form-input" placeholder="Specify Crypto (e.g. XMR, ETH)" oninput="updateOrderText()">
+                </div>
+            </div>
+
+            <div class="copy-group">
+                <label> Final Order Block:</label>
+                <textarea id="order-text-area" readonly></textarea>
+                
+                <div class="primary-actions">
+                    <button class="btn-copy" id="btn-copy" onclick="copyOrder()" disabled>Copy Order Details</button>
+                </div>
+                <div id="copy-status" class="success-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SFX Overlays -->
+    <div id="overlay-retail" class="sfx-overlay"><img src="ara.gif?v=3" alt="Ara"></div>
+    <div id="overlay-preorder" class="sfx-overlay"><img src="money.gif?v=3" alt="Money"></div>
+    <div id="overlay-addon" class="sfx-overlay"><img src="arnold.gif?v=3" alt="Arnold"></div>
+
+    <script>
+        const SHIPPING_COST = 35;
+        const MIN_ORDER_AMOUNT = 200; // Added constant for minimum order
+        let products = [];
+        let cart = []; 
+        let currentOrderNum = 0;
+
+        const audioRetail = new Audio('ara.mp3?v=3');
+        const audioPreorder = new Audio('money.mp3?v=3');
+        const audioAddon = new Audio('arnold.mp3?v=3');
+        
+        let activeOverlay = null;
+        let animationTimeout = null;
+
+        const fallbackProducts = [
+            { "name": "TNE", "batch": "B-2311", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "99.5%", "p100": 220, "stock100": 15, "p1k": 1400, "s1k": 1 },
+            { "name": "TP",  "batch": "B-2312", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "98.9%", "p100": 240, "stock100": 8,  "p1k": 1450, "s1k": 1 },
+            { "name": "TC",  "batch": "B-2313", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "99.1%", "p100": 260, "stock100": 20, "p1k": 1500, "s1k": 1 },
+            { "name": "Anavar", "category": "addon", "batch": "A-2301", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "99.2%", "p100": 60, "stock100": 20 },
+            { "name": "Anadrol", "category": "addon", "batch": "A-2302", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "98.7%", "p100": 50, "stock100": 20 },
+            { "name": "Test E Oil", "category": "oil", "batch": "O-2301", "labLink": "YOUR_LAB_LINK_HERE", "labResult": "250mg/ml", "p100": 45, "stock100": 10 }
+        ];
+
+        async function loadInventory() {
+            try {
+                const response = await fetch('products.json?v=' + new Date().getTime());
+                if (!response.ok) throw new Error('Failed to load inventory');
+                products = await response.json();
+            } catch (error) {
+                console.warn("Could not fetch products.json, using fallback data for preview.");
+                products = fallbackProducts;
+            }
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const raws = products.filter(p => !p.category || p.category === 'raw');
+            const addons = products.filter(p => p.category === 'addon');
+            const oils = products.filter(p => p.category === 'oil');
+
+            // Raws
+            document.getElementById('product-list').innerHTML = raws.map(item => `
+                <tr>
+                    <td class="compound-name">${item.name}</td>
+                    <td class="batch-no">${item.batch}</td>
+                    <td><a href="${item.labLink}" target="_blank" class="lab-link">${item.labResult || "View Lab"}</a></td>
+                    <td style="font-weight: bold; color: ${item.stock100 > 0 ? '#34a853' : '#d93025'};">${item.stock100 > 0 ? item.stock100 : '0'}</td>
+                    <td style="${item.stock100 === 0 ? 'color: #999;' : ''}">$${item.p100}</td>
+                    <td>
+                        <button class="action-btn" onclick="addToCart('${item.name}', '${item.batch}', '100g')" ${item.stock100 === 0 ? 'disabled' : ''}>
+                            ${item.stock100 === 0 ? 'Out of Stock' : 'Add to cart'}
+                        </button>
+                    </td>
+                    <td style="${item.s1k === 0 ? 'color: #999;' : ''}">$${item.p1k}</td>
+                    <td>
+                        <button class="action-btn" onclick="addToCart('${item.name}', '${item.batch}', '1kg')" ${item.s1k === 0 ? 'disabled' : ''}>
+                            ${item.s1k === 0 ? 'Out of Stock' : 'Click to Pre-order'}
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Addons
+            if(addons.length > 0) {
+                document.getElementById('addon-list').innerHTML = addons.map(item => `
+                    <tr>
+                        <td class="compound-name">${item.name}</td>
+                        <td class="batch-no">${item.batch}</td>
+                        <td><a href="${item.labLink}" target="_blank" class="lab-link">${item.labResult || "View Lab"}</a></td>
+                        <td style="font-weight: bold; color: ${item.stock100 > 0 ? '#f57f17' : '#d93025'};">${item.stock100 > 0 ? item.stock100 : '0'}</td>
+                        <td style="${item.stock100 === 0 ? 'color: #999;' : ''}">$${item.p100}</td>
+                        <td>
+                            <button class="action-btn" onclick="addToCart('${item.name}', '${item.batch}', '10g')" ${item.stock100 === 0 ? 'disabled' : ''}>
+                                ${item.stock100 === 0 ? 'Out of Stock' : 'Add to cart'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                document.getElementById('addon-list').innerHTML = `<tr><td colspan="6" style="text-align:center;">No add-ons available.</td></tr>`;
+            }
+
+            // Oils
+            if(oils.length > 0) {
+                // Map now includes the index variable to generate 1.png, 2.png...
+                document.getElementById('oil-list').innerHTML = oils.map((item, index) => `
+                    <tr>
+                        <td class="sticker-cell">
+                            <!-- Indexed image 1.png, 2.png... with a dummy fallback provided for visual testing if missing -->
+                            <img src="${index + 1}.png" alt="${item.name} logo" class="oil-sticker" onerror="this.onerror=null; this.src='https://placehold.co/112x112/ffffff/1a73e8?text=Img';">
+                        </td>
+                        <td class="compound-name">${item.name}</td>
+                        <td class="batch-no">${item.batch}</td>
+                        <td><a href="${item.labLink}" target="_blank" class="lab-link">${item.labResult || "View Lab"}</a></td>
+                        <td style="font-weight: bold; color: ${item.stock100 > 0 ? '#1a73e8' : '#d93025'};">${item.stock100 > 0 ? item.stock100 : '0'}</td>
+                        <td style="${item.stock100 === 0 ? 'color: #999;' : ''}">$${item.p100}</td>
+                        <td style="color: #666; font-style: italic;">~$${parseFloat((item.p100 / 3).toFixed(2))}</td>
+                        <td>
+                            <button class="action-btn" onclick="addToCart('${item.name}', '${item.batch}', '30ml')" ${item.stock100 === 0 ? 'disabled' : ''}>
+                                ${item.stock100 === 0 ? 'Out of Stock' : 'Add to cart'}
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                document.getElementById('oil-list').innerHTML = `<tr><td colspan="8" style="text-align:center;">No oils available.</td></tr>`;
+            }
+        }
+
+        function triggerSFX(type) {
+            let overlayId = '';
+            let audioObj = null;
+
+            if (type === 'retail' || type === 'oil') { overlayId = 'overlay-retail'; audioObj = audioRetail; } 
+            else if (type === 'preorder') { overlayId = 'overlay-preorder'; audioObj = audioPreorder; } 
+            else if (type === 'addon') { overlayId = 'overlay-addon'; audioObj = audioAddon; }
+
+            if (overlayId && audioObj) {
+                audioObj.currentTime = 0;
+                audioObj.play().catch(e => console.log("Audio blocked by browser:", e));
+
+                const overlay = document.getElementById(overlayId);
+                if (animationTimeout) {
+                    clearTimeout(animationTimeout);
+                    if (activeOverlay) {
+                        activeOverlay.classList.remove('active');
+                        activeOverlay.style.transition = 'none';
+                    }
+                }
+                
+                activeOverlay = overlay;
+
+                const directions = [
+                    { x: '0vw', y: '-100vh' },
+                    { x: '0vw', y: '100vh' },
+                    { x: '-100vw', y: '0vh' },
+                    { x: '100vw', y: '0vh' }
+                ];
+
+                let startIdx = Math.floor(Math.random() * directions.length);
+                let endIdx;
+                do { endIdx = Math.floor(Math.random() * directions.length); } while (endIdx === startIdx);
+
+                const startTransform = `translate(${directions[startIdx].x}, ${directions[startIdx].y})`;
+                const centerTransform = `translate(0vw, 0vh)`;
+                const endTransform = `translate(${directions[endIdx].x}, ${directions[endIdx].y})`;
+
+                overlay.style.transition = 'none';
+                overlay.style.transform = startTransform;
+                overlay.classList.add('active');
+
+                void overlay.offsetWidth;
+
+                overlay.style.transition = 'transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                overlay.style.transform = centerTransform;
+
+                animationTimeout = setTimeout(() => {
+                    overlay.style.transform = endTransform;
+                    setTimeout(() => { if (activeOverlay === overlay) overlay.classList.remove('active'); }, 200); 
+                }, 600); 
+            }
+        }
+
+        function getRawIncrements() {
+            let increments = 0;
+            cart.forEach(item => {
+                if (item.category === 'raw' && item.size === '100g') {
+                    increments += item.qty;
+                }
+            });
+            return increments;
+        }
+
+        function enforceAddonLimits() {
+            let maxQty = getRawIncrements();
+            cart.forEach(item => {
+                if (item.category === 'addon') {
+                    if (item.qty > maxQty) item.qty = maxQty; 
+                }
+            });
+            cart = cart.filter(item => item.qty > 0);
+        }
+
+        function addToCart(name, batch, size) {
+            let totalItems = 0;
+            cart.forEach(i => totalItems += i.qty);
+            
+            if (totalItems >= 30) {
+                alert("You have reached the maximum of 30 items per order.");
+                return;
+            }
+
+            let productRecord = products.find(p => p.name === name && p.batch === batch);
+            if (!productRecord) return; 
+            
+            let trueCategory = productRecord.category || 'raw';
+            
+            if (trueCategory === 'raw' && size !== '100g' && size !== '1kg') return;
+            if (trueCategory === 'addon' && size !== '10g') return;
+            if (trueCategory === 'oil' && size !== '30ml') return;
+            
+            if (size === '1kg' && productRecord.s1k <= 0) {
+                alert("Sorry, 1KG Pre-orders are currently closed for this item.");
+                return;
+            }
+
+            let maxStock = (size === '100g' || size === '10g' || size === '30ml') ? productRecord.stock100 : Infinity;
+            if (maxStock <= 0) {
+                alert("Sorry, this item is currently out of stock.");
+                return;
+            }
+            
+            let securePrice = size === '1kg' ? productRecord.p1k : productRecord.p100;
+            let existingItem = cart.find(i => i.name === name && i.size === size && i.batch === batch);
+            
+            if (trueCategory === 'addon') {
+                let allowedIncrements = getRawIncrements();
+                if (allowedIncrements === 0) {
+                    alert("You must add Raws to your cart before unlocking Add-ons.");
+                    return;
+                }
+                
+                let currentAddonQty = existingItem ? existingItem.qty : 0;
+                if (currentAddonQty >= allowedIncrements) {
+                    alert(`Add-on limit reached! Based on your cart's Raw weight, you can only add up to ${allowedIncrements * 10}g of ${name}. Add more Raws to increase this limit.`);
+                    return;
+                }
+            }
+
+            if (existingItem) {
+                if (existingItem.qty >= maxStock) {
+                    alert(`Sorry, we only have ${maxStock} units in stock for this item.`);
+                    return;
+                }
+                
+                if (trueCategory === 'raw' && size === '100g' && existingItem.qty >= 5) {
+                    alert("Maximum 500g (5 units) allowed for retail bulk discount. For larger amounts, please use the 1KG Pre-order option!");
+                    return;
+                }
+                
+                existingItem.qty += 1;
+            } else {
+                cart.push({ name, price: securePrice, size, batch, qty: 1, category: trueCategory });
+            }
+            
+            if (trueCategory === 'addon') triggerSFX('addon');
+            else if (trueCategory === 'oil') triggerSFX('oil');
+            else if (size === '100g') triggerSFX('retail');
+            else if (size === '1kg') triggerSFX('preorder');
+
+            updateCartUI();
+        }
+
+        function calculateItemPrice(item) {
+            let baseTotal = item.price * item.qty;
+            let discountPercent = 0;
+            
+            if (item.category === 'raw' && item.size === '100g') {
+                if (item.qty === 2) discountPercent = 0.05;      // 200g = 5% off
+                else if (item.qty === 3) discountPercent = 0.10; // 300g = 10% off
+                else if (item.qty === 4) discountPercent = 0.15; // 400g = 15% off
+                else if (item.qty === 5) discountPercent = 0.20; // 500g = 20% off
+            }
+            
+            let finalTotal = baseTotal * (1 - discountPercent);
+            
+            return {
+                finalTotal: Math.round(finalTotal),
+                discountPercent: discountPercent
+            };
+        }
+
+        function changeQty(name, batch, size, delta) {
+            let itemIndex = cart.findIndex(i => i.name === name && i.size === size && i.batch === batch);
+            if (itemIndex > -1) {
+                let item = cart[itemIndex];
+                let productRecord = products.find(p => p.name === name && p.batch === batch);
+                let maxStock = (size === '1kg') ? Infinity : (productRecord ? productRecord.stock100 : 0);
+
+                if (delta > 0) {
+                    if (item.qty >= maxStock) {
+                        alert(`Sorry, we only have ${maxStock} units in stock.`);
+                        return;
+                    }
+                    if (item.category === 'raw' && size === '100g' && item.qty >= 5) {
+                        alert("Maximum 500g allowed for retail bulk discount.");
+                        return;
+                    }
+                    if (item.category === 'addon') {
+                        let allowedIncrements = getRawIncrements();
+                        if (item.qty >= allowedIncrements) {
+                            alert(`Add-on limit reached! Add more Raws to increase this limit.`);
+                            return;
+                        }
+                    }
+                    item.qty += 1;
+                } else if (delta < 0) {
+                    item.qty -= 1;
+                    if (item.qty <= 0) {
+                        cart.splice(itemIndex, 1);
+                    }
+                }
+                updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            enforceAddonLimits(); 
+            
+            const list = document.getElementById('cart-items');
+            const subtotalDisplay = document.getElementById('cart-subtotal');
+            const totalDisplay = document.getElementById('cart-total');
+            const summaryDiv = document.getElementById('cart-summary');
+            const checkoutBtn = document.getElementById('checkout-btn');
+            const minOrderMsg = document.getElementById('min-order-msg');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<li class="empty-msg">No items selected yet</li>';
+                summaryDiv.style.display = 'none';
+                checkoutBtn.disabled = true;
+                minOrderMsg.style.display = 'none';
+                return;
+            }
+
+            let subtotal = 0;
+            list.innerHTML = cart.map(item => {
+                let priceInfo = calculateItemPrice(item);
+                subtotal += priceInfo.finalTotal;
+                
+                let discountLabel = priceInfo.discountPercent > 0 
+                    ? `<span class="cart-item-discount">(-${priceInfo.discountPercent * 100}%)</span>` 
+                    : '';
+
+                return `
+                    <li class="cart-item">
+                        <div class="cart-item-details">
+                            <div class="cart-item-controls">
+                                <button class="qty-btn" onclick="changeQty('${item.name}', '${item.batch}', '${item.size}', -1)">-</button>
+                                <span class="qty-display">${item.qty}</span>
+                                <button class="qty-btn" onclick="changeQty('${item.name}', '${item.batch}', '${item.size}', 1)">+</button>
+                            </div>
+                            <div class="cart-item-info">
+                                <span class="cart-item-name">${item.name} (${item.size})</span>
+                                <span class="cart-item-batch">${item.batch}</span>
+                            </div>
+                        </div>
+                        <div class="cart-item-price">$${priceInfo.finalTotal} ${discountLabel}</div>
+                    </li>
+                `;
+            }).join('');
+
+            subtotalDisplay.innerText = subtotal;
+            totalDisplay.innerText = subtotal + SHIPPING_COST;
+            summaryDiv.style.display = 'block';
+            
+            // Check minimum order amount logic
+            if (subtotal < MIN_ORDER_AMOUNT) {
+                checkoutBtn.disabled = true;
+                minOrderMsg.style.display = 'block';
+            } else {
+                checkoutBtn.disabled = false;
+                minOrderMsg.style.display = 'none';
+            }
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            
+            // Double check minimum order amount just in case
+            let subtotal = 0;
+            cart.forEach(item => {
+                subtotal += calculateItemPrice(item).finalTotal;
+            });
+            if (subtotal < MIN_ORDER_AMOUNT) {
+                alert(`Minimum order amount is $${MIN_ORDER_AMOUNT} before shipping.`);
+                return;
+            }
+
+            document.getElementById('order-modal').style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            generateOrderNumber();
+            updateOrderText();
+        }
+
+        function closeModal() {
+            document.getElementById('order-modal').style.display = 'none';
+            document.body.style.overflow = '';
+            document.getElementById('copy-status').innerText = "";
+            document.getElementById('email-copy-status').innerText = "";
+        }
+
+        function generateOrderNumber() {
+            if (currentOrderNum === 0) {
+                currentOrderNum = Math.floor(1000 + Math.random() * 9000);
+            }
+        }
+
+        function toggleCustomCrypto() {
+            const checkedRadio = document.querySelector('input[name="crypto-network"]:checked');
+            const customContainer = document.getElementById('custom-crypto-container');
+            if (checkedRadio && checkedRadio.value === 'Other') {
+                customContainer.style.display = 'block';
+            } else {
+                customContainer.style.display = 'none';
+            }
+            updateOrderText();
+        }
+
+        function updateOrderText() {
+            const name = document.getElementById('ship-name').value.trim();
+            const address = document.getElementById('ship-address').value.trim();
+            const checkedRadio = document.querySelector('input[name="crypto-network"]:checked');
+            let crypto = checkedRadio ? checkedRadio.value : "";
+            
+            if (crypto === 'Other') {
+                crypto = document.getElementById('custom-crypto-input').value.trim() || 'Unspecified Other';
+            }
+            
+            let subtotal = 0;
+            
+            let orderLines = cart.map(item => {
+                let priceInfo = calculateItemPrice(item);
+                subtotal += priceInfo.finalTotal;
+                
+                let line = `- ${item.qty}x ${item.name} (${item.size}) [${item.batch}] : $${priceInfo.finalTotal}`;
+                if (priceInfo.discountPercent > 0) {
+                    line += ` (-${priceInfo.discountPercent * 100}%)`;
+                }
+                return line;
+            }).join('\n');
+
+            let total = subtotal + SHIPPING_COST;
+            
+            let text = `Order #${currentOrderNum}\n\n`;
+            text += `Items:\n${orderLines}\n\n`;
+            text += `Subtotal: $${subtotal}\n`;
+            text += `Shipping: $${SHIPPING_COST}\n`;
+            text += `Total: $${total}\n\n`;
+            text += `Payment: ${crypto}\n\n`;
+            text += `Shipping Info:\nName: ${name || '[Pending Name]'}\nAddress: ${address || '[Pending Address]'}`;
+            
+            document.getElementById('order-text-area').value = text;
+            
+            const btnCopy = document.getElementById('btn-copy');
+            if (name && address && cart.length > 0) {
+                btnCopy.disabled = false;
+            } else {
+                btnCopy.disabled = true;
+            }
+        }
+
+        function copyOrder() {
+            const text = document.getElementById('order-text-area');
+            text.select();
+            text.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                document.getElementById('copy-status').innerText = "✓ Copied! Please email this to the vendor.";
+                setTimeout(() => document.getElementById('copy-status').innerText = "", 3000);
+            } catch (err) {
+                console.error("Failed to copy", err);
+                alert("Failed to copy. Please select the text and copy manually.");
+            }
+        }
+
+        function copyVendorEmail() {
+            const emailText = document.getElementById('vendor-email-text').innerText;
+            const tempInput = document.createElement("input");
+            tempInput.value = emailText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand("copy");
+                document.getElementById('email-copy-status').innerText = "✓ Email Copied";
+                setTimeout(() => document.getElementById('email-copy-status').innerText = "", 3000);
+            } catch (err) {
+                console.error("Failed to copy", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        window.onclick = function(event) {
+            let modal = document.getElementById('order-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Initialize
+        loadInventory();
+
+    </script>
+</body>
+</html>
